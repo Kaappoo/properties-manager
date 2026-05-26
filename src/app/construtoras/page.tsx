@@ -23,7 +23,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardFooter } from '@/components/ui/card';
+import Image from 'next/image';
 
 export default function ConstrutorasPage() {
   const [open, setOpen] = useState(false);
@@ -139,7 +140,7 @@ export default function ConstrutorasPage() {
               <CardHeader className="flex flex-row items-start justify-between pb-2">
                 <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-center overflow-hidden">
                   {company.logo ? (
-                    <img src={company.logo} alt={company.name} className="w-full h-full object-contain p-2" />
+                    <Image src={company.logo} alt={company.name} width={64} height={64} className="w-full h-full object-contain p-2" />
                   ) : (
                     <Building className="w-8 h-8 text-white/20" />
                   )}

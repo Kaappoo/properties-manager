@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { router, publicProcedure, protectedProcedure } from '../trpc';
+import { router, protectedProcedure } from '../trpc';
 import { db } from '@/db';
 import { properties, insertPropertySchema, users, companies } from '@/db/schema';
 import { desc, eq } from 'drizzle-orm';

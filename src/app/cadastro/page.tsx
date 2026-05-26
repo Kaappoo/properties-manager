@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { trpc } from '@/lib/trpc/client';
 import { BuildingIcon, Save, Plus, X } from 'lucide-react';
@@ -130,7 +131,7 @@ export default function CadastroPage() {
                   <div className="flex items-center gap-4">
                     {formData.image ? (
                       <div className="relative w-32 h-32 rounded-lg overflow-hidden border border-white/10 group">
-                        <img src={formData.image} alt="Imóvel" className="w-full h-full object-cover" />
+                        <Image src={formData.image} alt="Imóvel" width={128} height={128} className="w-full h-full object-cover" />
                         <button 
                           type="button" 
                           onClick={() => setFormData({...formData, image: ''})}

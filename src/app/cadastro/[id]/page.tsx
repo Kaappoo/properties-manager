@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, use } from 'react';
+import { useState, use } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { trpc } from '@/lib/trpc/client';
 import { BuildingIcon, Save, Plus, X, ArrowLeft, Loader2 } from 'lucide-react';
@@ -23,30 +24,72 @@ import { Image as ImageIcon } from 'lucide-react';
 
 export default function EditPropertyPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const { data: property, isLoading } = trpc.property.getById.useQuery({ id });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-10 h-10 text-primary animate-spin" />
+      </div>
+    );
+  }
+
+  if (!property) {
+    return (
+      <div className="min-h-screen flex items-center justify-center flex-col gap-4">
+        <h1 className="text-2xl font-bold">Imóvel não encontrado</h1>
+        <Link href="/" className="text-primary hover:underline">Voltar para o início</Link>
+      </div>
+    );
+  }
+
+  return <EditPropertyForm property={property} id={id} />;
+}
+
+interface PropertyDetails {
+  id: string;
+  title: string;
+  description: string;
+  type: 'Venda' | 'Aluguel';
+  price: number;
+  bedrooms: number;
+  bathrooms: number;
+  parkingSpots: number;
+  area: number;
+  address: string;
+  image: string;
+  status: 'Ativo' | 'Inativo';
+  condition: 'Novo' | 'Seminovo';
+  highlights: string[];
+  floor: number | null;
+  condoFee: number | null;
+  companyId: string | null;
+}
+
+function EditPropertyForm({ property, id }: { property: PropertyDetails; id: string }) {
   const router = useRouter();
   const [success, setSuccess] = useState(false);
 
   const { data: companies = [] } = trpc.company.list.useQuery();
 
   const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    type: 'Venda' as 'Venda' | 'Aluguel',
-    price: '',
-    bedrooms: '',
-    bathrooms: '',
-    parkingSpots: '',
-    area: '',
-    floor: '',
-    condoFee: '',
-    address: '',
-    image: '',
-    condition: 'Novo' as 'Novo' | 'Seminovo',
-    companyId: '',
-    highlights: [] as string[]
+    title: property.title,
+    description: property.description,
+    type: property.type,
+    price: property.price.toString(),
+    bedrooms: property.bedrooms.toString(),
+    bathrooms: property.bathrooms.toString(),
+    parkingSpots: property.parkingSpots.toString(),
+    area: property.area.toString(),
+    floor: property.floor?.toString() || '',
+    condoFee: property.condoFee?.toString() || '',
+    address: property.address,
+    image: property.image,
+    condition: property.condition,
+    companyId: property.companyId || '',
+    highlights: property.highlights || []
   });
 
-  const { data: property, isLoading } = trpc.property.getById.useQuery({ id });
   const updateProperty = trpc.property.update.useMutation({
     onSuccess: () => {
       setSuccess(true);
@@ -56,28 +99,6 @@ export default function EditPropertyPage({ params }: { params: Promise<{ id: str
       }, 2000);
     },
   });
-
-  useEffect(() => {
-    if (property) {
-      setFormData({
-        title: property.title,
-        description: property.description,
-        type: property.type as any,
-        price: property.price.toString(),
-        bedrooms: property.bedrooms.toString(),
-        bathrooms: property.bathrooms.toString(),
-        parkingSpots: property.parkingSpots.toString(),
-        area: property.area.toString(),
-        floor: property.floor?.toString() || '',
-        condoFee: property.condoFee?.toString() || '',
-        address: property.address,
-        image: property.image,
-        condition: (property as any).condition || 'Novo',
-        companyId: property.companyId || '',
-        highlights: property.highlights || [],
-      });
-    }
-  }, [property]);
 
   const [newHighlight, setNewHighlight] = useState('');
 
@@ -123,23 +144,6 @@ export default function EditPropertyPage({ params }: { params: Promise<{ id: str
     });
   };
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-10 h-10 text-primary animate-spin" />
-      </div>
-    );
-  }
-
-  if (!property) {
-    return (
-      <div className="min-h-screen flex items-center justify-center flex-col gap-4">
-        <h1 className="text-2xl font-bold">Imóvel não encontrado</h1>
-        <Link href="/" className="text-primary hover:underline">Voltar para o início</Link>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen py-24 pb-32 relative">
       <div className="absolute top-0 right-1/4 w-96 h-96 bg-primary/10 rounded-full blur-[100px] -z-10" />
@@ -181,7 +185,7 @@ export default function EditPropertyPage({ params }: { params: Promise<{ id: str
                   <div className="flex items-center gap-4">
                     {formData.image ? (
                       <div className="relative w-32 h-32 rounded-lg overflow-hidden border border-white/10 group">
-                        <img src={formData.image} alt="Imóvel" className="w-full h-full object-cover" />
+                        <Image src={formData.image} alt="Imóvel" width={128} height={128} className="w-full h-full object-cover" />
                         <button
                           type="button"
                           onClick={() => setFormData({ ...formData, image: '' })}

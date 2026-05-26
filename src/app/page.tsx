@@ -8,10 +8,6 @@ type PropertyType = Property['type'];
 import {
   Search,
   Plus,
-  Building,
-  DollarSign,
-  TrendingUp,
-  Clock,
   Eye,
   Filter,
   MapPin,
@@ -23,7 +19,8 @@ import {
 import Link from 'next/link';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardHeader } from '@/components/ui/card';
+import Image from 'next/image';
 import {
   Table,
   TableBody,
@@ -61,12 +58,7 @@ export default function Home() {
     });
   }, [properties, searchQuery, typeFilter, statusFilter]);
 
-  const stats = [
-    { label: 'Total de Imóveis', value: properties.length, icon: Building, color: 'text-blue-400', bg: 'bg-blue-400/10' },
-    { label: 'Valor em Carteira', value: `R$ ${(properties.reduce((acc, p) => acc + p.price, 0) / 1000000).toFixed(1)}M`, icon: DollarSign, color: 'text-emerald-400', bg: 'bg-emerald-400/10' },
-    { label: 'Ativos p/ Venda', value: properties.filter(p => p.type === 'Venda').length, icon: TrendingUp, color: 'text-amber-400', bg: 'bg-amber-400/10' },
-    { label: 'Atualizado Hoje', value: new Date().toLocaleDateString(), icon: Clock, color: 'text-purple-400', bg: 'bg-purple-400/10' },
-  ];
+
 
   return (
     <div className="p-8 pb-20">
@@ -116,12 +108,12 @@ export default function Home() {
 
             <div className="flex items-center gap-3">
               <div className="flex bg-white/5 p-1 rounded-lg border border-white/5">
-                {['Ativos', 'Vendidos', 'Desativados', 'Todos'].map(s => (
+                {(['Ativos', 'Vendidos', 'Desativados', 'Todos'] as const).map(s => (
                   <Button
                     key={s}
                     variant={statusFilter === s ? "default" : "ghost"}
                     size="sm"
-                    onClick={() => setStatusFilter(s as any)}
+                    onClick={() => setStatusFilter(s)}
                     className={`h-8 text-xs px-3 rounded-md ${statusFilter === s ? 'bg-primary/20 text-primary hover:bg-primary/30' : ''}`}
                   >
                     {s}
@@ -129,12 +121,12 @@ export default function Home() {
                 ))}
               </div>
               <div className="flex bg-white/5 p-1 rounded-lg border border-white/5">
-                {['Todos', 'Venda', 'Aluguel'].map(t => (
+                {(['Todos', 'Venda', 'Aluguel'] as const).map(t => (
                   <Button
                     key={t}
                     variant={typeFilter === t ? "default" : "ghost"}
                     size="sm"
-                    onClick={() => setTypeFilter(t as any)}
+                    onClick={() => setTypeFilter(t)}
                     className="h-8 text-xs px-4 rounded-md"
                   >
                     {t}
@@ -170,12 +162,12 @@ export default function Home() {
                   </TableCell>
                 </TableRow>
               ) : filteredProperties.length > 0 ? (
-                filteredProperties.map((prop: any) => (
+                filteredProperties.map((prop) => (
                   <TableRow key={prop.id} className="border-white/5 hover:bg-white/[0.02] group transition-colors">
                     <TableCell>
                       <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0 border border-white/10">
-                          <img src={prop.image} alt="" className="w-full h-full object-cover" />
+                        <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0 border border-white/10 relative">
+                          <Image src={prop.image} alt={prop.title} width={48} height={48} className="w-full h-full object-cover" />
                         </div>
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-white truncate">{prop.title}</p>

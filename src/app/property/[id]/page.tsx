@@ -1,6 +1,7 @@
 import { propertyService } from '@/services/propertyService';
 import { Bed, Bath, CarFront, Maximize, MapPin, CheckCircle, Calendar, Hash, ArrowLeft, Building, ArrowUpRight, Layers, User } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import BrokerActions from './BrokerActions';
 
@@ -47,9 +48,10 @@ export default async function PropertyDetails({ params }: { params: Promise<{ id
         <div className="lg:col-span-8 space-y-8">
           {/* Main Image */}
           <div className="bg-white/[0.02] border border-white/5 rounded-3xl overflow-hidden aspect-[16/9] relative group">
-            <img
+            <Image
               src={property.image}
               alt={property.title}
+              fill
               className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
             />
           </div>
@@ -145,7 +147,7 @@ export default async function PropertyDetails({ params }: { params: Promise<{ id
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-lg bg-black/40 flex items-center justify-center overflow-hidden border border-white/10 shrink-0">
                       {property.company.logo ? (
-                        <img src={property.company.logo} alt="" className="w-full h-full object-contain p-1" />
+                        <Image src={property.company.logo} alt={property.company.name} width={40} height={40} className="w-full h-full object-contain p-1" />
                       ) : (
                         <Building className="w-5 h-5 text-white/20" />
                       )}

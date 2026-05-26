@@ -24,7 +24,7 @@ const baseMenuItems = [
   { icon: Settings, label: 'Configurações', href: '#', disabled: true },
 ];
 
-export default function Sidebar({ user }: { user: any }) {
+export default function Sidebar({ user }: { user?: { name?: string | null; email?: string | null; isAdminn?: boolean | null } | null }) {
   const pathname = usePathname();
 
   const isAuthPage = pathname === '/login' || pathname === '/register';
