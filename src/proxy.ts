@@ -8,7 +8,7 @@ export async function proxy(request: NextRequest) {
   const { nextUrl } = request;
 
   const isApiAuthRoute = nextUrl.pathname.startsWith('/api/auth');
-  const isPublicRoute = ['/login', '/register'].includes(nextUrl.pathname);
+  const isPublicRoute = ['/login'].includes(nextUrl.pathname);
 
   // Allow all API auth routes
   if (isApiAuthRoute) {
