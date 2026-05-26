@@ -30,6 +30,13 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 export default function Home() {
   const { data: properties = [], isLoading: loading } = trpc.property.list.useQuery();
@@ -38,6 +45,7 @@ export default function Home() {
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<'Todos' | PropertyType>('Todos');
   const [statusFilter, setStatusFilter] = useState<'Ativos' | 'Vendidos' | 'Desativados' | 'Todos'>('Ativos');
+  const [conditionFilter, setConditionFilter] = useState<'Todos' | 'Novo' | 'Seminovo'>('Todos');
 
   const filteredProperties = useMemo(() => {
     return properties.filter(prop => {
@@ -54,9 +62,10 @@ export default function Home() {
         if (!prop.title.toLowerCase().includes(query) && !prop.address.toLowerCase().includes(query)) return false;
       }
       if (typeFilter !== 'Todos' && prop.type !== typeFilter) return false;
+      if (conditionFilter !== 'Todos' && prop.condition !== conditionFilter) return false;
       return true;
     });
-  }, [properties, searchQuery, typeFilter, statusFilter]);
+  }, [properties, searchQuery, typeFilter, statusFilter, conditionFilter]);
 
 
 
@@ -74,22 +83,6 @@ export default function Home() {
         </Link>
       </div>
 
-      {/* Stats Grid */}
-      {/* <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
-        {stats.map((stat, i) => (
-          <Card key={i} className="border-white/5 bg-white/[0.03] hover:bg-white/[0.05] transition-all">
-            <CardContent className="p-5 flex items-center gap-4">
-              <div className={`w-12 h-12 rounded-xl ${stat.bg} flex items-center justify-center`}>
-                <stat.icon className={`w-6 h-6 ${stat.color}`} />
-              </div>
-              <div>
-                <p className="text-xs text-white/40 font-medium mb-1">{stat.label}</p>
-                <p className="text-xl font-bold text-white">{stat.value}</p>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div> */}
 
       {/* Main Content Area */}
       <Card className="border-white/5 bg-white/[0.02] overflow-hidden">
@@ -106,36 +99,97 @@ export default function Home() {
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="flex bg-white/5 p-1 rounded-lg border border-white/5">
-                {(['Ativos', 'Vendidos', 'Desativados', 'Todos'] as const).map(s => (
-                  <Button
-                    key={s}
-                    variant={statusFilter === s ? "default" : "ghost"}
-                    size="sm"
-                    onClick={() => setStatusFilter(s)}
-                    className={`h-8 text-xs px-3 rounded-md ${statusFilter === s ? 'bg-primary/20 text-primary hover:bg-primary/30' : ''}`}
+            <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+              {/* Select inputs for Mobile / Tablet screens (< md) */}
+              <div className="grid grid-cols-2 gap-2 w-full sm:grid-cols-3 md:hidden">
+                <Select
+                  value={statusFilter}
+                  onValueChange={(val) => setStatusFilter(val as any)}
+                >
+                  <SelectTrigger className="h-9 text-xs border-white/5 bg-white/5 text-white/90">
+                    <SelectValue placeholder="Status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Ativos">Ativos</SelectItem>
+                    <SelectItem value="Vendidos">Vendidos</SelectItem>
+                    <SelectItem value="Desativados">Desativados</SelectItem>
+                    <SelectItem value="Todos">Todos Status</SelectItem>
+                  </SelectContent>
+                </Select>
+
+                <Select
+                  value={typeFilter}
+                  onValueChange={(val) => setTypeFilter(val as any)}
+                >
+                  <SelectTrigger className="h-9 text-xs border-white/5 bg-white/5 text-white/90">
+                    <SelectValue placeholder="Tipo" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Todos">Todos</SelectItem>
+                    <SelectItem value="Venda">Venda</SelectItem>
+                    <SelectItem value="Aluguel">Aluguel</SelectItem>
+                  </SelectContent>
+                </Select>
+
+                <div className="col-span-2 sm:col-span-1">
+                  <Select
+                    value={conditionFilter}
+                    onValueChange={(val) => setConditionFilter(val as any)}
                   >
-                    {s}
-                  </Button>
-                ))}
+                    <SelectTrigger className="h-9 text-xs border-white/5 bg-white/5 text-white/90">
+                      <SelectValue placeholder="Estado" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Todos">Todos Estados</SelectItem>
+                      <SelectItem value="Novo">Novo</SelectItem>
+                      <SelectItem value="Seminovo">Seminovo</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
-              <div className="flex bg-white/5 p-1 rounded-lg border border-white/5">
-                {(['Todos', 'Venda', 'Aluguel'] as const).map(t => (
-                  <Button
-                    key={t}
-                    variant={typeFilter === t ? "default" : "ghost"}
-                    size="sm"
-                    onClick={() => setTypeFilter(t)}
-                    className="h-8 text-xs px-4 rounded-md"
-                  >
-                    {t}
-                  </Button>
-                ))}
+
+              {/* Segmented Button groups for Desktop / Large screens (>= md) */}
+              <div className="hidden md:flex items-center gap-3">
+                <div className="flex bg-white/5 p-1 rounded-lg border border-white/5">
+                  {(['Ativos', 'Vendidos', 'Desativados', 'Todos'] as const).map(s => (
+                    <Button
+                      key={s}
+                      variant={statusFilter === s ? "default" : "ghost"}
+                      size="sm"
+                      onClick={() => setStatusFilter(s)}
+                      className={`h-8 text-xs px-3 rounded-md ${statusFilter === s ? 'bg-primary/20 text-primary hover:bg-primary/30' : ''}`}
+                    >
+                      {s}
+                    </Button>
+                  ))}
+                </div>
+                <div className="flex bg-white/5 p-1 rounded-lg border border-white/5">
+                  {(['Todos', 'Venda', 'Aluguel'] as const).map(t => (
+                    <Button
+                      key={t}
+                      variant={typeFilter === t ? "default" : "ghost"}
+                      size="sm"
+                      onClick={() => setTypeFilter(t)}
+                      className="h-8 text-xs px-4 rounded-md"
+                    >
+                      {t}
+                    </Button>
+                  ))}
+                </div>
+                <div className="flex bg-white/5 p-1 rounded-lg border border-white/5">
+                  {(['Todos', 'Novo', 'Seminovo'] as const).map(c => (
+                    <Button
+                      key={c}
+                      variant={conditionFilter === c ? "default" : "ghost"}
+                      size="sm"
+                      onClick={() => setConditionFilter(c)}
+                      className="h-8 text-xs px-4 rounded-md"
+                    >
+                      {c}
+                    </Button>
+                  ))}
+                </div>
               </div>
-              <Button variant="outline" size="icon" className="border-white/5 bg-white/5">
-                <Filter className="w-4 h-4" />
-              </Button>
             </div>
           </div>
         </CardHeader>
@@ -148,7 +202,7 @@ export default function Home() {
                 <TableHead className="w-[40%]">Imóvel</TableHead>
                 <TableHead className="hidden md:table-cell">Construtora</TableHead>
                 <TableHead className="hidden sm:table-cell">Estado</TableHead>
-                
+
                 <TableHead>Preço</TableHead>
                 <TableHead className="hidden lg:table-cell">Características</TableHead>
                 <TableHead className="text-right">Ações</TableHead>
