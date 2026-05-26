@@ -21,12 +21,12 @@ export default async function PropertyDetails({ params }: { params: Promise<{ id
   return (
     <div className="p-8 pb-32 max-w-7xl mx-auto">
       {/* Breadcrumbs / Actions Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <Link href="/" className="flex items-center gap-2 text-white/40 hover:text-white transition-all text-sm">
           <ArrowLeft className="w-4 h-4" />
           Voltar para a Listagem
         </Link>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           {property.soldAt && <span className="px-3 py-1 rounded-full bg-red-500/10 text-red-500 border border-red-500/20 text-[10px] font-bold uppercase tracking-wider">Vendido em {new Date(property.soldAt).toLocaleDateString()}</span>}
           {property.deactivatedAt && <span className="px-3 py-1 rounded-full bg-orange-500/10 text-orange-500 border border-orange-500/20 text-[10px] font-bold uppercase tracking-wider">Desativado em {new Date(property.deactivatedAt).toLocaleDateString()}</span>}
           <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${property.condition === 'Novo' ? 'bg-primary/10 text-primary border border-primary/20' : 'bg-emerald-400/10 text-emerald-400 border border-emerald-400/20'}`}>
@@ -43,7 +43,7 @@ export default async function PropertyDetails({ params }: { params: Promise<{ id
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Left Column: Visuals & Main Info */}
         <div className="lg:col-span-8 space-y-8">
           {/* Main Image */}

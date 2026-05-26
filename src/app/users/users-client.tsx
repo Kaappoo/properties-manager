@@ -146,7 +146,7 @@ export default function UsersClient() {
           <TableHeader className="bg-white/[0.01]">
             <TableRow className="border-white/5 hover:bg-transparent">
               <TableHead>Nome</TableHead>
-              <TableHead>Email</TableHead>
+              <TableHead className="hidden md:table-cell">Email</TableHead>
               <TableHead>Acesso</TableHead>
               <TableHead className="text-right">Ações</TableHead>
             </TableRow>
@@ -161,8 +161,11 @@ export default function UsersClient() {
             ) : users.length > 0 ? (
               users.map((user) => (
                 <TableRow key={user.id} className="border-white/5 hover:bg-white/[0.02] group transition-colors">
-                  <TableCell className="font-medium text-white">{user.name || '---'}</TableCell>
-                  <TableCell className="text-white/70">{user.email}</TableCell>
+                  <TableCell className="font-medium text-white">
+                    {user.name || '---'}
+                    <div className="md:hidden text-xs text-white/50 font-normal mt-0.5">{user.email}</div>
+                  </TableCell>
+                  <TableCell className="text-white/70 hidden md:table-cell">{user.email}</TableCell>
                   <TableCell>
                     {user.isAdminn ? (
                       <span className="inline-flex items-center rounded-full bg-emerald-400/10 px-2 py-1 text-xs font-medium text-emerald-400 ring-1 ring-inset ring-emerald-400/20">

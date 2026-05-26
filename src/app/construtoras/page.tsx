@@ -56,7 +56,7 @@ export default function ConstrutorasPage() {
   return (
     <div className="p-8 pb-20 max-w-6xl mx-auto">
       {/* Header */}
-      <div className="flex items-center justify-between mb-10">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-10">
         <div>
           <h1 className="text-3xl font-bold text-white mb-2 tracking-tight">Construtoras Parceiras</h1>
           <p className="text-white/40 text-sm">Gerencie as empresas responsáveis pelos empreendimentos.</p>

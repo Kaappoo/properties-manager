@@ -69,7 +69,7 @@ export default function BrokerActions({ propertyId, isSold }: BrokerActionsProps
   return (
     <div className="pt-8 border-t border-white/10">
       <h3 className="text-sm font-semibold text-white/40 uppercase tracking-wider mb-4">Painel do Corretor</h3>
-      <div className="grid grid-cols-2 gap-3 mb-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
         <Link 
           href={`/cadastro/${propertyId}`}
           className="flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 text-white py-3 rounded-lg border border-white/10 transition-all text-sm"
@@ -93,7 +93,7 @@ export default function BrokerActions({ propertyId, isSold }: BrokerActionsProps
         </button>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {!isSold && (
           <button 
             onClick={() => setIsSellOpen(true)}

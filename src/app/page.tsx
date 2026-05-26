@@ -106,7 +106,7 @@ export default function Home() {
               />
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <div className="flex bg-white/5 p-1 rounded-lg border border-white/5">
                 {(['Ativos', 'Vendidos', 'Desativados', 'Todos'] as const).map(s => (
                   <Button
@@ -146,11 +146,11 @@ export default function Home() {
             <TableHeader className="bg-white/[0.01]">
               <TableRow className="border-white/5 hover:bg-transparent">
                 <TableHead className="w-[40%]">Imóvel</TableHead>
-                <TableHead>Construtora</TableHead>
-                <TableHead>Estado</TableHead>
-
+                <TableHead className="hidden md:table-cell">Construtora</TableHead>
+                <TableHead className="hidden sm:table-cell">Estado</TableHead>
+                
                 <TableHead>Preço</TableHead>
-                <TableHead>Características</TableHead>
+                <TableHead className="hidden lg:table-cell">Características</TableHead>
                 <TableHead className="text-right">Ações</TableHead>
               </TableRow>
             </TableHeader>
@@ -169,19 +169,45 @@ export default function Home() {
                         <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0 border border-white/10 relative">
                           <Image src={prop.image} alt={prop.title} width={48} height={48} className="w-full h-full object-cover" />
                         </div>
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                           <p className="text-sm font-semibold text-white truncate">{prop.title}</p>
                           <p className="text-xs text-white/30 truncate flex items-center gap-1">
                             <MapPin className="w-3 h-3" />
                             {prop.address}
                           </p>
+                          {/* Mobile-only details (hidden on md and above) */}
+                          <div className="flex flex-wrap items-center gap-1.5 mt-1.5 md:hidden">
+                            {prop.soldAt ? (
+                              <Badge variant="destructive" className="uppercase text-[8px] px-1 py-0 tracking-wider">Vendido</Badge>
+                            ) : prop.deactivatedAt ? (
+                              <Badge variant="secondary" className="uppercase text-[8px] px-1 py-0 tracking-wider bg-orange-500/20 text-orange-400">Desativado</Badge>
+                            ) : (
+                              <Badge
+                                variant={prop.condition === 'Novo' ? 'default' : 'secondary'}
+                                className={`uppercase text-[8px] px-1 py-0 tracking-wider ${prop.condition === 'Novo' ? 'bg-primary/20 text-primary border-primary/30 hover:bg-primary/30' : 'bg-emerald-400/10 text-emerald-400 border-emerald-400/20 hover:bg-emerald-400/20'}`}
+                              >
+                                {prop.condition}
+                              </Badge>
+                            )}
+                            <span className="text-[10px] text-white/40 flex items-center gap-1 ml-1 shrink-0">
+                              <Bed className="w-2.5 h-2.5" /> {prop.bedrooms}
+                            </span>
+                            <span className="text-[10px] text-white/40 flex items-center gap-1 shrink-0">
+                              <Maximize className="w-2.5 h-2.5" /> {prop.area}m²
+                            </span>
+                            {prop.companyName && (
+                              <span className="text-[10px] text-white/30 truncate max-w-[80px] shrink-0">
+                                • {prop.companyName}
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="hidden md:table-cell">
                       <p className="text-xs font-medium text-white/60">{prop.companyName || '---'}</p>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="hidden sm:table-cell">
                       {prop.soldAt ? (
                         <Badge variant="destructive" className="uppercase text-[10px] tracking-wider mb-1">Vendido</Badge>
                       ) : prop.deactivatedAt ? (
@@ -201,14 +227,14 @@ export default function Home() {
                       <p className="text-sm font-bold text-white">R$ {(prop.price).toLocaleString('pt-BR')}</p>
                       {prop.type === 'Aluguel' && <p className="text-[10px] text-white/30">por mês</p>}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="hidden lg:table-cell">
                       <div className="flex items-center gap-3 text-white/40">
                         <span className="flex items-center gap-1 text-xs"><Bed className="w-3 h-3" /> {prop.bedrooms}</span>
                         <span className="flex items-center gap-1 text-xs"><Maximize className="w-3 h-3" /> {prop.area}m²</span>
                       </div>
                     </TableCell>
                     <TableCell className="text-right">
-                      <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="flex items-center justify-end gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
                         <Link href={`/property/${prop.id}`} className={buttonVariants({ variant: 'ghost', size: 'icon', className: 'h-8 w-8' })}>
                           <Eye className="w-4 h-4" />
                         </Link>

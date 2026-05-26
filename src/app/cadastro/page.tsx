@@ -128,9 +128,9 @@ export default function CadastroPage() {
               <CardContent className="space-y-6">
                 <div className="space-y-2">
                   <Label>Foto Principal</Label>
-                  <div className="flex items-center gap-4">
+                  <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
                     {formData.image ? (
-                      <div className="relative w-32 h-32 rounded-lg overflow-hidden border border-white/10 group">
+                      <div className="relative w-32 h-32 rounded-lg overflow-hidden border border-white/10 group shrink-0">
                         <Image src={formData.image} alt="Imóvel" width={128} height={128} className="w-full h-full object-cover" />
                         <button 
                           type="button" 
@@ -154,7 +154,7 @@ export default function CadastroPage() {
                             type="button" 
                             variant="outline" 
                             onClick={() => open()}
-                            className="h-32 w-32 flex flex-col items-center justify-center gap-2 border-dashed bg-white/5 hover:bg-white/10 border-white/20"
+                            className="h-32 w-32 flex flex-col items-center justify-center gap-2 border-dashed bg-white/5 hover:bg-white/10 border-white/20 shrink-0"
                           >
                             <ImageIcon className="w-6 h-6 text-white/50" />
                             <span className="text-xs text-white/50 text-center">Fazer upload</span>
@@ -162,7 +162,7 @@ export default function CadastroPage() {
                         )}
                       </CldUploadWidget>
                     )}
-                    <div className="flex-1 text-xs text-white/40">
+                    <div className="flex-1 text-xs text-white/40 text-center sm:text-left">
                       <p>Envie uma imagem de alta qualidade do imóvel.</p>
                       <p>Formatos aceitos: JPG, PNG, WEBP.</p>
                       <p className="mt-2 text-primary">Requer configuração do Cloudinary no .env</p>

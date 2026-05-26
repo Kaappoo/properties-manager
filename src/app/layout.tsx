@@ -30,7 +30,7 @@ export default async function RootLayout({
     <html lang="pt-BR" className={cn("h-full", "antialiased", outfit.variable, "font-sans", geist.variable)}>
       <body className="h-full bg-background text-foreground overflow-hidden">
         <Provider>
-          <div className="flex h-screen overflow-hidden">
+          <div className="flex flex-col md:flex-row h-screen overflow-hidden">
             <Sidebar user={session?.user} />
             <main className="flex-1 overflow-y-auto bg-[#0a0a0a] relative">
               {children}
