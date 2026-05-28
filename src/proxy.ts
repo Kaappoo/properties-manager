@@ -8,18 +8,24 @@ export async function proxy(request: NextRequest) {
   const { nextUrl } = request;
 
   const isApiAuthRoute = nextUrl.pathname.startsWith('/api/auth');
-  const isPublicRoute = ['/login'].includes(nextUrl.pathname);
+  const isAuthRoute = nextUrl.pathname === '/login';
+  const isPublicRoute = nextUrl.pathname === '/imovel' || nextUrl.pathname.startsWith('/imovel/');
 
   // Allow all API auth routes
   if (isApiAuthRoute) {
     return NextResponse.next();
   }
 
-  // Redirect logged-in users away from public routes to home
-  if (isPublicRoute) {
+  // Redirect logged-in users away from auth pages (like /login) to home
+  if (isAuthRoute) {
     if (isLoggedIn) {
       return NextResponse.redirect(new URL('/', request.url));
     }
+    return NextResponse.next();
+  }
+
+  // Allow all users to access public pages (like /imovel/*)
+  if (isPublicRoute) {
     return NextResponse.next();
   }
 
