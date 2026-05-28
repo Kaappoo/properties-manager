@@ -11,7 +11,7 @@ export default async function Navbar() {
     <header className="sticky top-0 z-50 w-full border-b border-white/5 bg-background/90 backdrop-blur-xl transition-all">
       <div className="container mx-auto px-6 h-16 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2 group">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-emerald-400 flex items-center justify-center text-white font-bold shadow-[0_0_15px_rgba(14,165,233,0.2)] group-hover:scale-105 transition-transform text-sm">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-amber-500 flex items-center justify-center text-white font-bold shadow-[0_0_15px_rgba(246,199,35,0.2)] group-hover:scale-105 transition-transform text-sm">
             {whiteLabelLogo}
           </div>
           <span className="text-lg font-medium tracking-wide">

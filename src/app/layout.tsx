@@ -32,7 +32,7 @@ export default async function RootLayout({
         <Provider>
           <div className="flex flex-col md:flex-row h-screen overflow-hidden">
             <Sidebar user={session?.user} />
-            <main className="flex-1 overflow-y-auto bg-[#0a0a0a] relative">
+            <main className="flex-1 overflow-y-auto bg-background relative">
               {children}
             </main>
           </div>

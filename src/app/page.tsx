@@ -9,7 +9,6 @@ import {
   Search,
   Plus,
   Eye,
-  Filter,
   MapPin,
   Bed,
   Maximize,
@@ -78,7 +77,7 @@ export default function Home() {
           <h1 className="text-3xl font-bold text-white mb-2 tracking-tight">Dashboard de Gestão</h1>
           <p className="text-white/40 text-sm">Bem-vindo ao painel interno da Lumina. Monitore e gerencie seu inventário.</p>
         </div>
-        <Link href="/cadastro" className={buttonVariants({ className: 'shadow-[0_0_20px_rgba(14,165,233,0.2)]' })}>
+        <Link href="/cadastro" className={buttonVariants({ className: 'shadow-[0_0_20px_rgba(246,199,35,0.2)]' })}>
           <Plus className="w-5 h-5 mr-2" />
           Cadastrar Imóvel
         </Link>
@@ -105,7 +104,7 @@ export default function Home() {
               <div className="grid grid-cols-2 gap-2 w-full sm:grid-cols-3 md:hidden">
                 <Select
                   value={statusFilter}
-                  onValueChange={(val) => setStatusFilter(val as any)}
+                  onValueChange={(val) => setStatusFilter(val as typeof statusFilter)}
                 >
                   <SelectTrigger className="h-9 text-xs border-white/5 bg-white/5 text-white/90">
                     <SelectValue placeholder="Status" />
@@ -120,7 +119,7 @@ export default function Home() {
 
                 <Select
                   value={typeFilter}
-                  onValueChange={(val) => setTypeFilter(val as any)}
+                  onValueChange={(val) => setTypeFilter(val as typeof typeFilter)}
                 >
                   <SelectTrigger className="h-9 text-xs border-white/5 bg-white/5 text-white/90">
                     <SelectValue placeholder="Tipo" />
@@ -135,7 +134,7 @@ export default function Home() {
                 <div className="col-span-2 sm:col-span-1">
                   <Select
                     value={conditionFilter}
-                    onValueChange={(val) => setConditionFilter(val as any)}
+                    onValueChange={(val) => setConditionFilter(val as typeof conditionFilter)}
                   >
                     <SelectTrigger className="h-9 text-xs border-white/5 bg-white/5 text-white/90">
                       <SelectValue placeholder="Estado" />

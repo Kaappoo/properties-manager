@@ -1,7 +1,6 @@
 import { propertyService } from '@/services/propertyService';
 import { Bed, Bath, CarFront, Maximize, MapPin, CheckCircle, Calendar, Hash, Building, ArrowUpRight, Layers } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
@@ -36,10 +35,10 @@ export default async function PublicPropertyDetails({ params }: { params: Promis
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       {/* Premium Navbar */}
-      <header className="sticky top-0 z-50 w-full border-b border-white/5 bg-zinc-950/80 backdrop-blur-md">
+      <header className="sticky top-0 z-50 w-full border-b border-white/5 bg-background/80 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <div className="flex items-center gap-3 group">
-            <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-white font-bold shadow-[0_0_15px_rgba(14,165,233,0.3)] transition-transform">
+            <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-white font-bold shadow-[0_0_15px_rgba(246,199,35,0.3)] transition-transform">
               P&A
             </div>
             <span className="text-xl font-bold tracking-tight text-white">
@@ -77,7 +76,7 @@ export default async function PublicPropertyDetails({ params }: { params: Promis
                 <span className={`px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-lg ${property.condition === 'Novo' ? 'bg-primary text-white' : 'bg-emerald-500 text-white'}`}>
                   {property.condition}
                 </span>
-                <span className="px-3 py-1.5 rounded-full bg-zinc-900/90 border border-white/10 text-[10px] font-bold text-white uppercase tracking-wider shadow-lg">
+                <span className="px-3 py-1.5 rounded-full bg-card/90 border border-white/10 text-[10px] font-bold text-white uppercase tracking-wider shadow-lg">
                   {property.type}
                 </span>
               </div>

@@ -114,7 +114,7 @@ export default function BrokerActions({ propertyId, isSold }: BrokerActionsProps
 
       {/* Modal Vendido */}
       <Dialog open={isSellOpen} onOpenChange={setIsSellOpen}>
-        <DialogContent className="bg-zinc-950 border border-white/10 text-white data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:slide-in-from-bottom-10 duration-300">
+        <DialogContent className="bg-card border border-white/10 text-white data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:slide-in-from-bottom-10 duration-300">
           <DialogHeader>
             <DialogTitle>Marcar imóvel como vendido?</DialogTitle>
             <DialogDescription className="text-white/60">
@@ -139,7 +139,7 @@ export default function BrokerActions({ propertyId, isSold }: BrokerActionsProps
 
       {/* Modal Desativar */}
       <Dialog open={isDeactivateOpen} onOpenChange={setIsDeactivateOpen}>
-        <DialogContent className="bg-zinc-950 border border-white/10 text-white data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:slide-in-from-bottom-10 duration-300">
+        <DialogContent className="bg-card border border-white/10 text-white data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:slide-in-from-bottom-10 duration-300">
           <DialogHeader>
             <DialogTitle>Desativar imóvel?</DialogTitle>
             <DialogDescription className="text-white/60">
@@ -164,7 +164,7 @@ export default function BrokerActions({ propertyId, isSold }: BrokerActionsProps
 
       {/* Modal Excluir */}
       <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
-        <DialogContent className="bg-zinc-950 border border-white/10 text-white data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:slide-in-from-bottom-10 duration-300">
+        <DialogContent className="bg-card border border-white/10 text-white data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:slide-in-from-bottom-10 duration-300">
           <DialogHeader>
             <DialogTitle className="text-red-500">Excluir imóvel?</DialogTitle>
             <DialogDescription className="text-white/60">

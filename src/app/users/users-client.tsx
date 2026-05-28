@@ -82,8 +82,8 @@ export default function UsersClient() {
           setIsOpen(open);
           if (!open) resetForm();
         }}>
-          <DialogTrigger render={<Button className="shadow-[0_0_20px_rgba(14,165,233,0.2)]"><Plus className="w-5 h-5 mr-2" /> Novo Usuário</Button>} />
-          <DialogContent className="sm:max-w-[425px] bg-[#111] border-white/10">
+          <DialogTrigger render={<Button className="shadow-[0_0_20px_rgba(246,199,35,0.2)]"><Plus className="w-5 h-5 mr-2" /> Novo Usuário</Button>} />
+          <DialogContent className="sm:max-w-[425px] bg-card border-white/10">
             <DialogHeader>
               <DialogTitle className="text-white">{editingUserId ? 'Editar Usuário' : 'Novo Usuário'}</DialogTitle>
             </DialogHeader>

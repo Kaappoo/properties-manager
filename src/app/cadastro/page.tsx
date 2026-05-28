@@ -417,7 +417,7 @@ export default function CadastroPage() {
                 type="submit" 
                 size="lg"
                 disabled={createProperty.isPending}
-                className="w-full shadow-[0_0_20px_rgba(14,165,233,0.3)] hover:shadow-[0_0_30px_rgba(14,165,233,0.5)]"
+                className="w-full shadow-[0_0_20px_rgba(246,199,35,0.3)] hover:shadow-[0_0_30px_rgba(246,199,35,0.5)]"
               >
                 {createProperty.isPending ? (
                   <span className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin" />
