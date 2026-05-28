@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import BrokerActions from './BrokerActions';
+import ShareButton from './ShareButton';
 
 export default async function PropertyDetails({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -131,14 +132,9 @@ export default async function PropertyDetails({ params }: { params: Promise<{ id
               </div>
             ) : null}
 
-            {/* <div className="space-y-3 mt-8">
-              <button className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-2xl transition-all shadow-xl shadow-primary/10">
-                Gerar Relatório PDF
-              </button>
-              <button className="w-full bg-white/5 hover:bg-white/10 text-white font-semibold py-4 rounded-2xl border border-white/10 transition-all">
-                Enviar p/ Cliente
-              </button>
-            </div> */}
+            <div className="space-y-3 mt-8">
+              <ShareButton propertyId={property.id} />
+            </div>
 
             <div className="mt-8 pt-8 border-t border-white/5 space-y-4">
               {property.company && (

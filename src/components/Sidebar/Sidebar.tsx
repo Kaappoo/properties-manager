@@ -33,11 +33,11 @@ export default function Sidebar({ user }: { user?: { name?: string | null; email
     setIsOpen(false);
   }, [pathname]);
 
-  const isAuthPage = pathname === '/login' || pathname === '/register';
+  const isPublicPage = pathname === '/login' || pathname === '/register' || pathname?.startsWith('/imovel/');
   const whiteLabelName = "Pacheco & Andrade"
   const whiteLabelLogo = "P&A"
 
-  if (isAuthPage) return null;
+  if (isPublicPage) return null;
 
   const menuItems = [...baseMenuItems];
   if (user?.isAdminn) {

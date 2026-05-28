@@ -15,6 +15,7 @@ export type PropertyWithRelations = Property & {
     website: string | null;
   } | null;
   addedByName: string | null;
+  addedByEmail: string | null;
 };
 
 /** Input type for creating a property (excludes server-generated fields). */
@@ -44,6 +45,7 @@ class PropertyService {
           website: companies.website,
         },
         addedByName: users.name,
+        addedByEmail: users.email,
       })
       .from(properties)
       .where(eq(properties.id, id))
@@ -56,6 +58,7 @@ class PropertyService {
       ...row.property,
       company: row.company?.id ? row.company : null,
       addedByName: row.addedByName,
+      addedByEmail: row.addedByEmail,
     };
   }
 
