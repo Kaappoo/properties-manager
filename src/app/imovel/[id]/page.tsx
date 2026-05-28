@@ -59,13 +59,20 @@ export default async function PublicPropertyDetails({ params }: { params: Promis
           <div className="lg:col-span-8 space-y-8">
             {/* Main Image */}
             <div className="bg-white/[0.02] border border-white/5 rounded-3xl overflow-hidden aspect-[16/9] relative group shadow-2xl">
-              <Image
-                src={property.image}
-                alt={property.title}
-                fill
-                priority
-                className="w-full h-full object-cover transition-transform duration-700 hover:scale-102"
-              />
+              {property.image ? (
+                <Image
+                  src={property.image}
+                  alt={property.title}
+                  fill
+                  priority
+                  className="w-full h-full object-cover transition-transform duration-700 hover:scale-102"
+                />
+              ) : (
+                <div className="w-full h-full bg-white/5 flex flex-col items-center justify-center text-white/20">
+                  <Building className="w-16 h-16 mb-3 text-white/10" />
+                  <span className="text-sm font-medium uppercase tracking-wider">Sem Imagem Cadastrada</span>
+                </div>
+              )}
               <div className="absolute top-4 right-4 flex gap-2">
                 <span className={`px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-lg ${property.condition === 'Novo' ? 'bg-primary text-white' : 'bg-emerald-500 text-white'}`}>
                   {property.condition}

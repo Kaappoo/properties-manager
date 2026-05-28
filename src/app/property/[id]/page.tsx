@@ -49,12 +49,19 @@ export default async function PropertyDetails({ params }: { params: Promise<{ id
         <div className="lg:col-span-8 space-y-8">
           {/* Main Image */}
           <div className="bg-white/[0.02] border border-white/5 rounded-3xl overflow-hidden aspect-[16/9] relative group">
-            <Image
-              src={property.image}
-              alt={property.title}
-              fill
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-            />
+            {property.image ? (
+              <Image
+                src={property.image}
+                alt={property.title}
+                fill
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+              />
+            ) : (
+              <div className="w-full h-full bg-white/5 flex flex-col items-center justify-center text-white/20">
+                <Building className="w-16 h-16 mb-3 text-white/10" />
+                <span className="text-sm font-medium uppercase tracking-wider">Sem Imagem Cadastrada</span>
+              </div>
+            )}
           </div>
 
           {/* Title & Stats Card */}

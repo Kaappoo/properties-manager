@@ -14,7 +14,8 @@ import {
   Bed,
   Maximize,
   Edit,
-  Loader2
+  Loader2,
+  Building
 } from 'lucide-react';
 import Link from 'next/link';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -221,7 +222,13 @@ export default function Home() {
                     <TableCell>
                       <div className="flex items-center gap-4">
                         <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0 border border-white/10 relative">
-                          <Image src={prop.image} alt={prop.title} width={48} height={48} className="w-full h-full object-cover" />
+                          {prop.image ? (
+                            <Image src={prop.image} alt={prop.title} width={48} height={48} className="w-full h-full object-cover" />
+                          ) : (
+                            <div className="w-full h-full bg-white/5 flex items-center justify-center text-white/20">
+                              <Building className="w-5 h-5 text-white/10" />
+                            </div>
+                          )}
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-semibold text-white truncate">{prop.title}</p>
