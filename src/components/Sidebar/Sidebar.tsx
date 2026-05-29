@@ -21,7 +21,6 @@ const baseMenuItems = [
   { icon: Building2, label: 'Imóveis', href: '/' },
   { icon: Users, label: 'Construtoras', href: '/construtoras' },
   { icon: PlusCircle, label: 'Novo Imóvel', href: '/cadastro' },
-  { icon: Settings, label: 'Configurações', href: '#', disabled: true },
 ];
 
 export default function Sidebar({ user }: { user?: { name?: string | null; email?: string | null; isAdminn?: boolean | null } | null }) {
@@ -111,14 +110,13 @@ export default function Sidebar({ user }: { user?: { name?: string | null; email
             return (
               <Link
                 key={item.label}
-                href={item.disabled ? '#' : item.href}
+                href={item.href}
                 className={`
                   flex items-center justify-between px-4 py-3 rounded-xl transition-all group
                   ${isActive
                     ? 'bg-primary/10 text-primary border border-primary/20'
                     : 'text-white/50 hover:text-white hover:bg-white/5 border border-transparent'
                   }
-                  ${item.disabled ? 'opacity-30 cursor-not-allowed' : ''}
                 `}
               >
                 <div className="flex items-center gap-3">
