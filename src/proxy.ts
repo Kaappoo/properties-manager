@@ -9,7 +9,7 @@ export async function proxy(request: NextRequest) {
 
   const isApiAuthRoute = nextUrl.pathname.startsWith('/api/auth');
   const isAuthRoute = nextUrl.pathname === '/login';
-  const isPublicRoute = nextUrl.pathname === '/imovel' || nextUrl.pathname.startsWith('/imovel/');
+  const isPublicRoute = nextUrl.pathname === '/imovel' || nextUrl.pathname.startsWith('/imovel/') || nextUrl.pathname === '/catalogo';
 
   // Allow all API auth routes
   if (isApiAuthRoute) {

@@ -1,10 +1,40 @@
 import { z } from 'zod';
-import { router, protectedProcedure } from '../trpc';
+import { router, protectedProcedure, publicProcedure } from '../trpc';
 import { db } from '@/db';
 import { properties, insertPropertySchema, users, companies } from '@/db/schema';
-import { desc, eq } from 'drizzle-orm';
+import { desc, eq, isNull } from 'drizzle-orm';
 
 export const propertyRouter = router({
+  listPublic: publicProcedure.query(async () => {
+    return await db
+      .select({
+        id: properties.id,
+        title: properties.title,
+        description: properties.description,
+        type: properties.type,
+        price: properties.price,
+        bedrooms: properties.bedrooms,
+        bathrooms: properties.bathrooms,
+        parkingSpots: properties.parkingSpots,
+        area: properties.area,
+        address: properties.address,
+        image: properties.image,
+        status: properties.status,
+        condition: properties.condition,
+        highlights: properties.highlights,
+        floor: properties.floor,
+        condoFee: properties.condoFee,
+        soldAt: properties.soldAt,
+        deactivatedAt: properties.deactivatedAt,
+        createdAt: properties.createdAt,
+        companyName: companies.name,
+      })
+      .from(properties)
+      .leftJoin(companies, eq(properties.companyId, companies.id))
+      .where(isNull(properties.deactivatedAt))
+      .orderBy(desc(properties.createdAt));
+  }),
+
   list: protectedProcedure.query(async () => {
     return await db
       .select({

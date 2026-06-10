@@ -33,7 +33,7 @@ export default function Sidebar({ user }: { user?: { name?: string | null; email
     setIsOpen(false);
   }
 
-  const isPublicPage = pathname === '/login' || pathname === '/register' || pathname?.startsWith('/imovel/');
+  const isPublicPage = pathname === '/login' || pathname === '/register' || pathname?.startsWith('/imovel/') || pathname === '/catalogo';
   const whiteLabelName = "Pacheco & Andrade"
   const whiteLabelLogo = "P&A"
 

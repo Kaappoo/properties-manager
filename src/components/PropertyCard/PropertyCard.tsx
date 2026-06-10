@@ -20,16 +20,19 @@ interface Property {
 
 interface PropertyCardProps {
   property: Property;
+  isPublic?: boolean;
 }
 
-export default function PropertyCard({ property }: PropertyCardProps) {
+export default function PropertyCard({ property, isPublic }: PropertyCardProps) {
   const formattedPrice = new Intl.NumberFormat('pt-BR', {
     style: 'currency',
     currency: 'BRL',
   }).format(property.price);
 
+  const href = isPublic ? `/imovel/${property.id}` : `/property/${property.id}`;
+
   return (
-    <Link href={`/property/${property.id}`} className="block group cursor-pointer focus:outline-none">
+    <Link href={href} className="block group cursor-pointer focus:outline-none">
       <div className="glass-card overflow-hidden transition-all duration-300 hover:bg-white/5 hover:border-white/20 flex flex-col md:flex-row h-auto md:h-48 border border-white/5">
         
         {/* Image Section - Left */}
@@ -43,8 +46,8 @@ export default function PropertyCard({ property }: PropertyCardProps) {
             </span>
           </div>
 
-          <div className="absolute bottom-3 left-3 z-10 text-xs text-white/80 bg-black/50 px-2 py-1 rounded backdrop-blur-sm">
-            ID: {property.id}
+          <div className="absolute bottom-3 left-3 z-10 text-[10px] text-white/80 bg-black/60 px-2 py-1 rounded backdrop-blur-sm font-mono">
+            {isPublic ? `REF: ${property.id.slice(0, 8).toUpperCase()}` : `ID: ${property.id}`}
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img 
