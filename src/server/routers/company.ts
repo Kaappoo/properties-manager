@@ -3,6 +3,7 @@ import { router, protectedProcedure } from '../trpc';
 import { db } from '@/db';
 import { companies, insertCompanySchema } from '@/db/schema';
 import { desc, eq } from 'drizzle-orm';
+import { revalidateSite } from '@/lib/site/data';
 
 export const companyRouter = router({
   list: protectedProcedure.query(async () => {
@@ -42,6 +43,7 @@ export const companyRouter = router({
         .set(input.data)
         .where(eq(companies.id, input.id))
         .returning();
+      revalidateSite('properties'); // builder names appear on the site
       return updatedCompany;
     }),
 

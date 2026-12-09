@@ -2,38 +2,32 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { auth } from '@/auth';
 
+/**
+ * The public website is open to everyone. Only the back-office (/admin) needs a
+ * logged-in user; /login sends logged-in users straight to the back-office.
+ */
 export async function proxy(request: NextRequest) {
-  const session = await auth();
-  const isLoggedIn = !!session?.user;
   const { nextUrl } = request;
-
-  const isApiAuthRoute = nextUrl.pathname.startsWith('/api/auth');
+  const isAdminRoute = nextUrl.pathname === '/admin' || nextUrl.pathname.startsWith('/admin/');
   const isAuthRoute = nextUrl.pathname === '/login';
-  const isPublicRoute = nextUrl.pathname === '/imovel' || nextUrl.pathname.startsWith('/imovel/');
 
-  // Allow all API auth routes
-  if (isApiAuthRoute) {
+  if (!isAdminRoute && !isAuthRoute) {
     return NextResponse.next();
   }
 
-  // Redirect logged-in users away from auth pages (like /login) to home
+  const session = await auth();
+  const isLoggedIn = !!session?.user;
+
   if (isAuthRoute) {
     if (isLoggedIn) {
-      return NextResponse.redirect(new URL('/', request.url));
+      return NextResponse.redirect(new URL('/admin', request.url));
     }
     return NextResponse.next();
   }
 
-  // Allow all users to access public pages (like /imovel/*)
-  if (isPublicRoute) {
-    return NextResponse.next();
-  }
-
-  // Redirect unauthenticated users to login
   if (!isLoggedIn) {
     const loginUrl = new URL('/login', request.url);
-    // Preserve the original destination
-    if (nextUrl.pathname !== '/') {
+    if (nextUrl.pathname !== '/admin') {
       loginUrl.searchParams.set('from', nextUrl.pathname);
     }
     return NextResponse.redirect(loginUrl);
@@ -43,6 +37,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Protect all routes except static assets, images, and favicon
-  matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],
+  // Only run where auth matters; the public site never pays the auth cost.
+  matcher: ['/admin/:path*', '/login'],
 };

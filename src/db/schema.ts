@@ -1,11 +1,14 @@
-import { pgTable, text, integer, doublePrecision, timestamp, pgEnum, primaryKey, boolean } from 'drizzle-orm/pg-core';
+import { pgTable, text, integer, doublePrecision, timestamp, pgEnum, primaryKey, boolean, jsonb } from 'drizzle-orm/pg-core';
 import { createSelectSchema, createInsertSchema } from 'drizzle-zod';
 import { z } from 'zod';
 import type { AdapterAccountType } from 'next-auth/adapters';
+import { LEAD_STATUSES, PROPERTY_KINDS } from '@/lib/site/constants';
 
 export const propertyTypeEnum = pgEnum('property_type', ['Venda', 'Aluguel']);
 export const propertyStatusEnum = pgEnum('property_status', ['Ativo', 'Inativo']);
 export const propertyConditionEnum = pgEnum('property_condition', ['Novo', 'Seminovo']);
+export const propertyKindEnum = pgEnum('property_kind', PROPERTY_KINDS);
+export const leadStatusEnum = pgEnum('lead_status', LEAD_STATUSES);
 
 
 // --- Auth Tables (NextAuth Standard) ---
@@ -93,11 +96,43 @@ export const properties = pgTable('properties', {
   floor: integer('floor'),
   condoFee: doublePrecision('condo_fee'),
 
+  // Public website fields
+  kind: propertyKindEnum('kind').notNull().default('Apartamento'),
+  images: text('images').array().notNull().default([]), // extra gallery photos (cover stays in `image`)
+  city: text('city'),
+  neighborhood: text('neighborhood'),
+  featured: boolean('featured').notNull().default(false),
+  showOnSite: boolean('show_on_site').notNull().default(true),
+
   companyId: text('company_id').references(() => companies.id),
   addedBy: text('added_by').references(() => users.id),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   soldAt: timestamp('sold_at', { mode: 'date' }),
   deactivatedAt: timestamp('deactivated_at', { mode: 'date' }),
+});
+
+/**
+ * Website configuration (company info, theme, home sections, contacts, SEO, tracking).
+ * Stored as a single JSON document per site so new options don't need migrations.
+ * `id` is 'default' today; in a future white-label version it becomes the tenant id.
+ */
+export const siteSettings = pgTable('site_settings', {
+  id: text('id').primaryKey(),
+  data: jsonb('data').notNull(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+});
+
+/** Contact requests sent through the public website form. */
+export const leads = pgTable('leads', {
+  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
+  name: text('name').notNull(),
+  phone: text('phone').notNull(),
+  email: text('email'),
+  message: text('message'),
+  propertyId: text('property_id').references(() => properties.id, { onDelete: 'set null' }),
+  source: text('source'), // page the lead came from
+  status: leadStatusEnum('status').notNull().default('Novo'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
 });
 
 // Zod schemas for validation

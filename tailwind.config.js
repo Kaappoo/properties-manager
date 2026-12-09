@@ -4,6 +4,7 @@ module.exports = {
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/lib/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {
     extend: {
@@ -39,12 +40,16 @@ module.exports = {
           DEFAULT: 'var(--destructive)',
           foreground: 'var(--destructive-foreground)',
         },
+        // Public site helpers (opacity modifiers don't work with plain CSS-variable colours in Tailwind 3)
+        'primary-soft': 'var(--primary-soft)',
+        'primary-strong': 'var(--primary-strong)',
         border: 'var(--border)',
         input: 'var(--input)',
         ring: 'var(--ring)',
       },
       fontFamily: {
         sans: ['var(--font-outfit)', 'sans-serif'],
+        heading: ['var(--site-heading, var(--font-outfit))', 'serif'],
       },
     },
   },

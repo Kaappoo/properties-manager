@@ -7,7 +7,9 @@ import {
   Building2,
   PlusCircle,
   Users,
-  Settings,
+  Globe,
+  Inbox,
+  ExternalLink,
   LogOut,
   ChevronRight,
   Shield,
@@ -18,9 +20,11 @@ import { signOut } from 'next-auth/react';
 import { Button } from '@/components/ui/button';
 
 const baseMenuItems = [
-  { icon: Building2, label: 'Imóveis', href: '/' },
-  { icon: Users, label: 'Construtoras', href: '/construtoras' },
-  { icon: PlusCircle, label: 'Novo Imóvel', href: '/cadastro' },
+  { icon: Building2, label: 'Imóveis', href: '/admin' },
+  { icon: Users, label: 'Construtoras', href: '/admin/construtoras' },
+  { icon: PlusCircle, label: 'Novo Imóvel', href: '/admin/cadastro' },
+  { icon: Inbox, label: 'Contatos do Site', href: '/admin/leads' },
+  { icon: Globe, label: 'Configurar Site', href: '/admin/site' },
 ];
 
 export default function Sidebar({ user }: { user?: { name?: string | null; email?: string | null; isAdminn?: boolean | null } | null }) {
@@ -33,22 +37,19 @@ export default function Sidebar({ user }: { user?: { name?: string | null; email
     setIsOpen(false);
   }
 
-  const isPublicPage = pathname === '/login' || pathname === '/register' || pathname?.startsWith('/imovel/');
   const whiteLabelName = "Pacheco & Andrade"
   const whiteLabelLogo = "P&A"
 
-  if (isPublicPage) return null;
-
   const menuItems = [...baseMenuItems];
   if (user?.isAdminn) {
-    menuItems.splice(3, 0, { icon: Shield, label: 'Usuários', href: '/users' });
+    menuItems.push({ icon: Shield, label: 'Usuários', href: '/admin/users' });
   }
 
   return (
     <>
       {/* Mobile Top Header */}
       <div className="md:hidden flex h-16 w-full items-center justify-between px-6 bg-sidebar border-b border-white/5 shrink-0 z-40">
-        <Link href="/" className="flex items-center gap-3 group">
+        <Link href="/admin" className="flex items-center gap-3 group">
           <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white font-bold shadow-[0_0_15px_rgba(246,199,35,0.3)] group-hover:scale-105 transition-transform text-sm">
             {whiteLabelLogo}
           </div>
@@ -84,7 +85,7 @@ export default function Sidebar({ user }: { user?: { name?: string | null; email
       >
         {/* Logo and Close Button */}
         <div className="p-6 border-b border-white/5 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3 group">
+          <Link href="/admin" className="flex items-center gap-3 group">
             <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white font-bold shadow-[0_0_15px_rgba(246,199,35,0.3)] group-hover:scale-105 transition-transform">
               {whiteLabelLogo}
             </div>
@@ -127,6 +128,15 @@ export default function Sidebar({ user }: { user?: { name?: string | null; email
               </Link>
             );
           })}
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-3 px-4 py-3 rounded-xl text-white/50 hover:text-white hover:bg-white/5 border border-transparent transition-all group"
+          >
+            <ExternalLink className="w-5 h-5 text-white/40 group-hover:text-white/70" />
+            <span className="text-sm font-medium">Ver Site</span>
+          </a>
         </nav>
 
         {/* User Profile / Logout */}

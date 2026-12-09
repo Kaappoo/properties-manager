@@ -1,12 +1,10 @@
 import type { Metadata } from 'next';
-import { Outfit, Geist } from 'next/font/google';
+import { Outfit, Geist, Playfair_Display, Lora } from 'next/font/google';
 import './globals.css';
-import Sidebar from '@/components/Sidebar/Sidebar';
-import Provider from '@/lib/trpc/Provider';
-import { auth } from '@/auth';
-import { cn } from "@/lib/utils";
+import { cn } from '@/lib/utils';
+import { siteUrl } from '@/lib/site/format';
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
 
 const outfit = Outfit({
   variable: '--font-outfit',
@@ -14,30 +12,39 @@ const outfit = Outfit({
   display: 'swap',
 });
 
+// Heading fonts the company can choose for the public site (Site > Aparência).
+// Not preloaded: the browser only downloads the one actually used.
+const playfair = Playfair_Display({
+  variable: '--font-playfair',
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
+});
+
+const lora = Lora({
+  variable: '--font-lora',
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
+});
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: 'Lumina | Dashboard Interno',
   description: 'Sistema de gestão de imóveis premium.',
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const session = await auth();
-
   return (
-    <html lang="pt-BR" className={cn("h-full", "antialiased", outfit.variable, "font-sans", geist.variable)}>
-      <body className="h-full bg-background text-foreground overflow-hidden">
-        <Provider>
-          <div className="flex flex-col md:flex-row h-screen overflow-hidden">
-            <Sidebar user={session?.user} />
-            <main className="flex-1 overflow-y-auto bg-background relative">
-              {children}
-            </main>
-          </div>
-        </Provider>
-      </body>
+    <html
+      lang="pt-BR"
+      className={cn('antialiased', outfit.variable, 'font-sans', geist.variable, playfair.variable, lora.variable)}
+    >
+      <body className="bg-background text-foreground">{children}</body>
     </html>
   );
 }

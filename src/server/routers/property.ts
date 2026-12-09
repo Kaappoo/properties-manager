@@ -3,6 +3,7 @@ import { router, protectedProcedure } from '../trpc';
 import { db } from '@/db';
 import { properties, insertPropertySchema, users, companies } from '@/db/schema';
 import { desc, eq } from 'drizzle-orm';
+import { revalidateSite } from '@/lib/site/data';
 
 export const propertyRouter = router({
   list: protectedProcedure.query(async () => {
@@ -24,6 +25,11 @@ export const propertyRouter = router({
         highlights: properties.highlights,
         floor: properties.floor,
         condoFee: properties.condoFee,
+        kind: properties.kind,
+        city: properties.city,
+        neighborhood: properties.neighborhood,
+        featured: properties.featured,
+        showOnSite: properties.showOnSite,
 
         soldAt: properties.soldAt,
         deactivatedAt: properties.deactivatedAt,
@@ -75,6 +81,7 @@ export const propertyRouter = router({
           addedBy: ctx.session.user.id,
         })
         .returning();
+      revalidateSite('properties');
       return newProperty;
     }),
 
@@ -89,6 +96,7 @@ export const propertyRouter = router({
         .set(input.data)
         .where(eq(properties.id, input.id))
         .returning();
+      revalidateSite('properties');
       return updatedProperty;
     }),
 
@@ -96,6 +104,7 @@ export const propertyRouter = router({
     .input(z.object({ id: z.string() }))
     .mutation(async ({ input }) => {
       await db.delete(properties).where(eq(properties.id, input.id));
+      revalidateSite('properties');
       return { success: true };
     }),
 });

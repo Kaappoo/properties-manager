@@ -29,7 +29,7 @@ export default function PropertyCard({ property }: PropertyCardProps) {
   }).format(property.price);
 
   return (
-    <Link href={`/property/${property.id}`} className="block group cursor-pointer focus:outline-none">
+    <Link href={`/admin/property/${property.id}`} className="block group cursor-pointer focus:outline-none">
       <div className="glass-card overflow-hidden transition-all duration-300 hover:bg-white/5 hover:border-white/20 flex flex-col md:flex-row h-auto md:h-48 border border-white/5">
         
         {/* Image Section - Left */}
