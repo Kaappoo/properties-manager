@@ -164,6 +164,30 @@
   }
 }
 
+/* Public website theme. Colour tokens are set inline from the back-office settings. */
+@layer base {
+  .site-theme {
+    --primary-soft: color-mix(in srgb, var(--primary) 12%, transparent);
+    --primary-strong: color-mix(in srgb, var(--primary) 85%, black);
+    font-family: var(--font-outfit), sans-serif;
+    color-scheme: light;
+  }
+  .site-theme[data-mode='dark'] {
+    color-scheme: dark;
+  }
+  .site-theme[data-font='moderna'] { --site-heading: var(--font-outfit); }
+  .site-theme[data-font='elegante'] { --site-heading: var(--font-playfair); }
+  .site-theme[data-font='classica'] { --site-heading: var(--font-lora); }
+  /* Property pages have their own WhatsApp bar on phones */
+  @media (max-width: 1023px) {
+    .site-theme:has([data-mobile-cta]) .wa-floating { display: none; }
+  }
+  .site-theme ::selection {
+    background-color: var(--primary-soft);
+    color: inherit;
+  }
+}
+
 @layer utilities {
   .glass-card {
     background-color: oklch(0.21 0.04 266.24 / 80%);

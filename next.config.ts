@@ -2,6 +2,19 @@ import { withSentryConfig } from "@sentry/nextjs";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The back-office moved from "/" to "/admin" when the public website was added.
+  // Keep old bookmarks working.
+  async redirects() {
+    return [
+      { source: '/cadastro', destination: '/admin/cadastro', permanent: false },
+      { source: '/cadastro/:id', destination: '/admin/cadastro/:id', permanent: false },
+      { source: '/property/:id', destination: '/admin/property/:id', permanent: false },
+      { source: '/construtoras', destination: '/admin/construtoras', permanent: false },
+      { source: '/users', destination: '/admin/users', permanent: false },
+      // The old public catalogue was replaced by the website listing.
+      { source: '/catalogo', destination: '/imoveis', permanent: true },
+    ];
+  },
   images: {
     remotePatterns: [
       {

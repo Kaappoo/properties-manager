@@ -1,43 +1,11 @@
 import { z } from 'zod';
-import { router, protectedProcedure, publicProcedure } from '../trpc';
+import { router, protectedProcedure } from '../trpc';
 import { db } from '@/db';
 import { properties, insertPropertySchema, users, companies } from '@/db/schema';
-import { and, desc, eq, isNull } from 'drizzle-orm';
+import { and, desc, eq,  } from 'drizzle-orm';
+import { revalidateSite } from '@/lib/site/data';
 
 export const propertyRouter = router({
-  listPublic: publicProcedure.query(async ({ ctx }) => {
-    return await db
-      .select({
-        id: properties.id,
-        title: properties.title,
-        description: properties.description,
-        type: properties.type,
-        price: properties.price,
-        bedrooms: properties.bedrooms,
-        bathrooms: properties.bathrooms,
-        parkingSpots: properties.parkingSpots,
-        area: properties.area,
-        address: properties.address,
-        image: properties.image,
-        status: properties.status,
-        condition: properties.condition,
-        highlights: properties.highlights,
-        floor: properties.floor,
-        condoFee: properties.condoFee,
-        soldAt: properties.soldAt,
-        deactivatedAt: properties.deactivatedAt,
-        createdAt: properties.createdAt,
-        companyName: companies.name,
-      })
-      .from(properties)
-      .leftJoin(companies, eq(properties.companyId, companies.id))
-      .where(and(
-        eq(properties.tenantId, ctx.tenantId),
-        isNull(properties.deactivatedAt),
-      ))
-      .orderBy(desc(properties.createdAt));
-  }),
-
   list: protectedProcedure.query(async ({ ctx }) => {
     return await db
       .select({
@@ -57,6 +25,11 @@ export const propertyRouter = router({
         highlights: properties.highlights,
         floor: properties.floor,
         condoFee: properties.condoFee,
+        kind: properties.kind,
+        city: properties.city,
+        neighborhood: properties.neighborhood,
+        featured: properties.featured,
+        showOnSite: properties.showOnSite,
 
         soldAt: properties.soldAt,
         deactivatedAt: properties.deactivatedAt,
@@ -113,6 +86,7 @@ export const propertyRouter = router({
           tenantId: ctx.tenantId,
         })
         .returning();
+      revalidateSite(ctx.tenantId, 'properties');
       return newProperty;
     }),
 
@@ -130,6 +104,7 @@ export const propertyRouter = router({
           eq(properties.tenantId, ctx.tenantId),
         ))
         .returning();
+      revalidateSite(ctx.tenantId, 'properties');
       return updatedProperty;
     }),
 
@@ -140,6 +115,7 @@ export const propertyRouter = router({
         eq(properties.id, input.id),
         eq(properties.tenantId, ctx.tenantId),
       ));
+      revalidateSite(ctx.tenantId, 'properties');
       return { success: true };
     }),
 });

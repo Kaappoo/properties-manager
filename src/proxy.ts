@@ -50,82 +50,68 @@ async function resolveTenant(hostname: string): Promise<Tenant | null> {
   return tenant;
 }
 
+/**
+ * The public website is open to everyone. Only the back-office (/admin) needs a
+ * logged-in user; /login sends logged-in users straight to the back-office.
+ */
+/**
+ * Every request is resolved to a tenant (subdomain or custom domain) and the
+ * tenant is passed down in headers. The public website is open to everyone;
+ * only the back-office (/admin) needs a logged-in user, and /login sends
+ * logged-in users straight to the back-office.
+ */
 export async function proxy(request: NextRequest) {
-  const session = await auth();
-  const isLoggedIn = !!session?.user;
   const { nextUrl } = request;
-
-  const isApiAuthRoute = nextUrl.pathname.startsWith('/api/auth');
-  const isAuthRoute = nextUrl.pathname === '/login';
-  const isPublicRoute = nextUrl.pathname === '/imovel' || nextUrl.pathname.startsWith('/imovel/') || nextUrl.pathname === '/catalogo';
-  const isTrpcRoute = nextUrl.pathname.startsWith('/api/trpc');
-
-  // Allow all API auth routes
-  if (isApiAuthRoute) {
-    return NextResponse.next();
-  }
 
   // --- Tenant Resolution ---
   const hostname = request.headers.get('host') || 'localhost:3000';
   const tenant = await resolveTenant(hostname);
 
-  // If we can't resolve a tenant and this isn't the bare root domain, block
   const hostWithoutPort = hostname.split(':')[0];
   const rootWithoutPort = ROOT_DOMAIN.split(':')[0];
-  const isRootDomain = hostWithoutPort === rootWithoutPort || hostWithoutPort === `www.${rootWithoutPort}` || hostWithoutPort === 'localhost';
+  const isRootDomain =
+    hostWithoutPort === rootWithoutPort || hostWithoutPort === `www.${rootWithoutPort}` || hostWithoutPort === 'localhost';
 
   if (!tenant && !isRootDomain) {
     return new NextResponse('Tenant not found', { status: 404 });
   }
 
-  // Create response headers with tenant data
   const requestHeaders = new Headers(request.headers);
+  // Never trust tenant headers sent by the client.
+  requestHeaders.delete('x-tenant-id');
+  requestHeaders.delete('x-tenant-data');
   if (tenant) {
     requestHeaders.set('x-tenant-id', tenant.id);
     requestHeaders.set('x-tenant-data', JSON.stringify(tenant));
   }
+  const next = () => NextResponse.next({ request: { headers: requestHeaders } });
 
-  // Redirect logged-in users away from auth pages (like /login) to home
+  const isAdminRoute = nextUrl.pathname === '/admin' || nextUrl.pathname.startsWith('/admin/');
+  const isAuthRoute = nextUrl.pathname === '/login';
+
+  if (!isAdminRoute && !isAuthRoute) {
+    return next();
+  }
+
+  const session = await auth();
+  const isLoggedIn = !!session?.user;
+
   if (isAuthRoute) {
-    if (isLoggedIn) {
-      return NextResponse.redirect(new URL('/', request.url));
-    }
-    return NextResponse.next({
-      request: { headers: requestHeaders },
-    });
+    return isLoggedIn ? NextResponse.redirect(new URL('/admin', request.url)) : next();
   }
 
-  // Allow all users to access public pages (like /imovel/*)
-  if (isPublicRoute) {
-    return NextResponse.next({
-      request: { headers: requestHeaders },
-    });
-  }
-
-  // Allow tRPC routes through (they handle their own auth)
-  if (isTrpcRoute) {
-    return NextResponse.next({
-      request: { headers: requestHeaders },
-    });
-  }
-
-  // Redirect unauthenticated users to login
   if (!isLoggedIn) {
     const loginUrl = new URL('/login', request.url);
-    // Preserve the original destination
-    if (nextUrl.pathname !== '/') {
+    if (nextUrl.pathname !== '/admin') {
       loginUrl.searchParams.set('from', nextUrl.pathname);
     }
     return NextResponse.redirect(loginUrl);
   }
 
-  return NextResponse.next({
-    request: { headers: requestHeaders },
-  });
+  return next();
 }
 
 export const config = {
-  // Protect all routes except static assets, images, and favicon
-  matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],
+  // Everything except static assets: pages, tRPC and auth all need the tenant.
+  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
 };
-

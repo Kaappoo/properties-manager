@@ -1,14 +1,9 @@
 import type { Metadata } from 'next';
-import { Outfit, Geist } from 'next/font/google';
+import { Outfit, Geist, Playfair_Display, Lora } from 'next/font/google';
 import './globals.css';
-import Sidebar from '@/components/Sidebar/Sidebar';
-import Provider from '@/lib/trpc/Provider';
-import { auth } from '@/auth';
-import { cn } from "@/lib/utils";
-import { headers } from 'next/headers';
-import { getTenantFromHeaders, type Tenant } from '@/lib/tenant';
+import { cn } from '@/lib/utils';
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
 
 const outfit = Outfit({
   variable: '--font-outfit',
@@ -16,70 +11,38 @@ const outfit = Outfit({
   display: 'swap',
 });
 
-export async function generateMetadata(): Promise<Metadata> {
-  const headersList = await headers();
-  const tenant = getTenantFromHeaders(headersList);
+// Heading fonts the company can choose for the public site (Site > Aparência).
+// Not preloaded: the browser only downloads the one actually used.
+const playfair = Playfair_Display({
+  variable: '--font-playfair',
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
+});
 
-  return {
-    title: tenant ? `${tenant.name} | Dashboard` : 'Lumina | Dashboard Interno',
-    description: tenant
-      ? `Sistema de gestão de imóveis — ${tenant.name}`
-      : 'Sistema de gestão de imóveis premium.',
-  };
-}
+const lora = Lora({
+  variable: '--font-lora',
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
+});
 
-function TenantStyleInjector({ tenant }: { tenant: Tenant | null }) {
-  if (!tenant?.primaryColor) return null;
+export const metadata: Metadata = {
+  title: 'Lumina | Dashboard Interno',
+  description: 'Sistema de gestão de imóveis premium.',
+};
 
-  return (
-    <style
-      dangerouslySetInnerHTML={{
-        __html: `
-          :root {
-            --primary: ${tenant.primaryColor};
-            --ring: ${tenant.primaryColor};
-            --chart-1: ${tenant.primaryColor};
-            --sidebar-primary: ${tenant.primaryColor};
-            --sidebar-ring: ${tenant.primaryColor};
-          }
-          .dark {
-            --primary: ${tenant.primaryColor};
-            --ring: ${tenant.primaryColor};
-            --chart-1: ${tenant.primaryColor};
-            --sidebar-primary: ${tenant.primaryColor};
-            --sidebar-ring: ${tenant.primaryColor};
-          }
-        `,
-      }}
-    />
-  );
-}
-
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const session = await auth();
-  const headersList = await headers();
-  const tenant = getTenantFromHeaders(headersList);
-
   return (
-    <html lang="pt-BR" className={cn("h-full", "antialiased", outfit.variable, "font-sans", geist.variable)}>
-      <head>
-        <TenantStyleInjector tenant={tenant} />
-      </head>
-      <body className="h-full bg-background text-foreground overflow-hidden">
-        <Provider tenant={tenant}>
-          <div className="flex flex-col md:flex-row h-screen overflow-hidden">
-            <Sidebar user={session?.user} />
-            <main className="flex-1 overflow-y-auto bg-background relative">
-              {children}
-            </main>
-          </div>
-        </Provider>
-      </body>
+    <html
+      lang="pt-BR"
+      className={cn('antialiased', outfit.variable, 'font-sans', geist.variable, playfair.variable, lora.variable)}
+    >
+      <body className="bg-background text-foreground">{children}</body>
     </html>
   );
 }
-
