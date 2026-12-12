@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { signOut } from 'next-auth/react';
 import { Button } from '@/components/ui/button';
-import { useTenant } from '@/lib/tenant';
+import { useTenant } from '@/lib/tenant-context';
 
 const baseMenuItems = [
   { icon: Building2, label: 'Imóveis', href: '/' },

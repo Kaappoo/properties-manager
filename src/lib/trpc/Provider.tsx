@@ -6,7 +6,8 @@ import React, { useState } from 'react';
 import { trpc } from './client';
 
 import { SessionProvider } from 'next-auth/react';
-import { TenantProvider, type Tenant } from '@/lib/tenant';
+import { TenantProvider } from '@/lib/tenant-context';
+import type { Tenant } from '@/lib/tenant';
 
 export default function Provider({ children, tenant }: { children: React.ReactNode; tenant: Tenant | null }) {
   const [queryClient] = useState(() => new QueryClient());

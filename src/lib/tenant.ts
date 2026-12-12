@@ -1,8 +1,4 @@
-'use client';
-
-import { createContext, useContext, type ReactNode } from 'react';
-
-// --- Types ---
+// Server-safe tenant utilities. Client-side context lives in ./tenant-context.
 
 export interface Tenant {
   id: string;
@@ -13,8 +9,6 @@ export interface Tenant {
   logoShort: string | null;
   primaryColor: string | null;
 }
-
-// --- Server-side utilities ---
 
 /**
  * Extract the tenant slug from a hostname.
@@ -38,7 +32,7 @@ export function extractTenantSlug(hostname: string, rootDomain: string): string 
 }
 
 /**
- * Read tenant data from request headers (set by middleware).
+ * Read tenant data from request headers (set by the proxy).
  * For use in Server Components, API routes, and tRPC context.
  */
 export function getTenantFromHeaders(headers: Headers): Tenant | null {
@@ -50,30 +44,4 @@ export function getTenantFromHeaders(headers: Headers): Tenant | null {
   } catch {
     return null;
   }
-}
-
-// --- Client-side context ---
-
-const TenantContext = createContext<Tenant | null>(null);
-
-export function TenantProvider({
-  tenant,
-  children,
-}: {
-  tenant: Tenant | null;
-  children: ReactNode;
-}) {
-  return (
-    <TenantContext.Provider value={tenant}>
-      {children}
-    </TenantContext.Provider>
-  );
-}
-
-/**
- * Hook to access the current tenant in client components.
- * Returns null if no tenant is resolved (e.g., on a system-level route).
- */
-export function useTenant(): Tenant | null {
-  return useContext(TenantContext);
 }

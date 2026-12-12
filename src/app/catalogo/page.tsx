@@ -31,7 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useTenant } from '@/lib/tenant';
+import { useTenant } from '@/lib/tenant-context';
 
 export default function PublicCataloguePage() {
   const { data: session } = useSession();

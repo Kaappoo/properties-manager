@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { useTenant } from '@/lib/tenant';
+import { useTenant } from '@/lib/tenant-context';
 
 export default function LoginPage() {
   const router = useRouter();
