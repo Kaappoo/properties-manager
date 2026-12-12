@@ -1,21 +1,25 @@
 import Link from 'next/link';
 import { auth, signOut } from '@/auth';
+import { headers } from 'next/headers';
+import { getTenantFromHeaders } from '@/lib/tenant';
 
 export default async function Navbar() {
   const session = await auth();
   const user = session?.user;
-  const whiteLabelName = "Pacheco & Andrade"
-  const whiteLabelLogo = "P&A"
+  const headersList = await headers();
+  const tenant = getTenantFromHeaders(headersList);
+  const brandName = tenant?.name || 'Lumina';
+  const brandLogo = tenant?.logoShort || brandName.charAt(0);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-white/5 bg-background/90 backdrop-blur-xl transition-all">
       <div className="container mx-auto px-6 h-16 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2 group">
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-amber-500 flex items-center justify-center text-white font-bold shadow-[0_0_15px_rgba(246,199,35,0.2)] group-hover:scale-105 transition-transform text-sm">
-            {whiteLabelLogo}
+            {brandLogo}
           </div>
           <span className="text-lg font-medium tracking-wide">
-            {whiteLabelName}<span className="font-light text-white/50">Internal</span>
+            {brandName}<span className="font-light text-white/50">Internal</span>
           </span>
         </Link>
 

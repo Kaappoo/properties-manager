@@ -2,24 +2,38 @@ import { propertyService } from '@/services/propertyService';
 import { Bed, Bath, CarFront, Maximize, MapPin, CheckCircle, Calendar, Hash, Building, ArrowUpRight, Layers } from 'lucide-react';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
+import { headers } from 'next/headers';
+import { getTenantFromHeaders } from '@/lib/tenant';
+
+async function getTenanAndId() {
+  const headersList = await headers();
+  const tenant = getTenantFromHeaders(headersList);
+  const tenantId = tenant?.id || headersList.get('x-tenant-id') || '';
+  return { tenant, tenantId };
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const property = await propertyService.getPropertyById(id);
+  const { tenant, tenantId } = await getTenanAndId();
+  const brandName = tenant?.name || 'Lumina';
+  const property = await propertyService.getPropertyById(id, tenantId);
   if (!property) {
     return {
-      title: 'Imóvel Não Encontrado | P&A',
+      title: `Imóvel Não Encontrado | ${brandName}`,
     };
   }
   return {
-    title: `${property.title} | Pacheco & Andrade`,
+    title: `${property.title} | ${brandName}`,
     description: property.description.slice(0, 160),
   };
 }
 
 export default async function PublicPropertyDetails({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const property = await propertyService.getPropertyById(id);
+  const { tenant, tenantId } = await getTenanAndId();
+  const brandName = tenant?.name || 'Lumina';
+  const brandLogo = tenant?.logoShort || brandName.charAt(0);
+  const property = await propertyService.getPropertyById(id, tenantId);
 
   if (!property) {
     notFound();
@@ -39,10 +53,10 @@ export default async function PublicPropertyDetails({ params }: { params: Promis
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <div className="flex items-center gap-3 group">
             <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-white font-bold shadow-[0_0_15px_rgba(246,199,35,0.3)] transition-transform">
-              P&A
+              {brandLogo}
             </div>
             <span className="text-xl font-bold tracking-tight text-white">
-              Pacheco & Andrade<span className="text-primary">.</span>
+              {brandName}<span className="text-primary">.</span>
             </span>
           </div>
           <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/5 text-[10px] font-bold text-white/50 uppercase tracking-wider">

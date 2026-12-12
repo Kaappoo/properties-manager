@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { signOut } from 'next-auth/react';
 import { Button } from '@/components/ui/button';
+import { useTenant } from '@/lib/tenant';
 
 const baseMenuItems = [
   { icon: Building2, label: 'Imóveis', href: '/' },
@@ -27,6 +28,7 @@ export default function Sidebar({ user }: { user?: { name?: string | null; email
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [prevPathname, setPrevPathname] = useState(pathname);
+  const tenant = useTenant();
 
   if (pathname !== prevPathname) {
     setPrevPathname(pathname);
@@ -34,8 +36,8 @@ export default function Sidebar({ user }: { user?: { name?: string | null; email
   }
 
   const isPublicPage = pathname === '/login' || pathname === '/register' || pathname?.startsWith('/imovel/') || pathname === '/catalogo';
-  const whiteLabelName = "Pacheco & Andrade"
-  const whiteLabelLogo = "P&A"
+  const brandName = tenant?.name || "Lumina";
+  const brandLogo = tenant?.logoShort || brandName.charAt(0);
 
   if (isPublicPage) return null;
 
@@ -50,10 +52,10 @@ export default function Sidebar({ user }: { user?: { name?: string | null; email
       <div className="md:hidden flex h-16 w-full items-center justify-between px-6 bg-sidebar border-b border-white/5 shrink-0 z-40">
         <Link href="/" className="flex items-center gap-3 group">
           <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white font-bold shadow-[0_0_15px_rgba(246,199,35,0.3)] group-hover:scale-105 transition-transform text-sm">
-            {whiteLabelLogo}
+            {brandLogo}
           </div>
           <span className="text-lg font-bold tracking-tight text-white">
-            {whiteLabelName}<span className="text-primary">.</span>
+            {brandName}<span className="text-primary">.</span>
           </span>
         </Link>
         <button
@@ -86,10 +88,10 @@ export default function Sidebar({ user }: { user?: { name?: string | null; email
         <div className="p-6 border-b border-white/5 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3 group">
             <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white font-bold shadow-[0_0_15px_rgba(246,199,35,0.3)] group-hover:scale-105 transition-transform">
-              {whiteLabelLogo}
+              {brandLogo}
             </div>
             <span className="text-xl font-bold tracking-tight text-white">
-              {whiteLabelName}<span className="text-primary">.</span>
+              {brandName}<span className="text-primary">.</span>
             </span>
           </Link>
           <button

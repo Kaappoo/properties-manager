@@ -31,10 +31,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useTenant } from '@/lib/tenant';
 
 export default function PublicCataloguePage() {
   const { data: session } = useSession();
   const { data: properties = [], isLoading } = trpc.property.listPublic.useQuery();
+  const tenant = useTenant();
+  const brandName = tenant?.name || 'Lumina';
+  const brandLogo = tenant?.logoShort || brandName.charAt(0);
 
   // Search & Filter State
   const [searchQuery, setSearchQuery] = useState('');
@@ -112,10 +116,10 @@ export default function PublicCataloguePage() {
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <Link href="/catalogo" className="flex items-center gap-3 group">
             <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-white font-bold shadow-[0_0_15px_rgba(246,199,35,0.3)] transition-transform group-hover:scale-105 duration-300">
-              P&A
+              {brandLogo}
             </div>
             <span className="text-xl font-bold tracking-tight text-white">
-              Pacheco & Andrade<span className="text-primary">.</span>
+              {brandName}<span className="text-primary">.</span>
             </span>
           </Link>
 

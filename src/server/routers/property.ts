@@ -2,10 +2,10 @@ import { z } from 'zod';
 import { router, protectedProcedure, publicProcedure } from '../trpc';
 import { db } from '@/db';
 import { properties, insertPropertySchema, users, companies } from '@/db/schema';
-import { desc, eq, isNull } from 'drizzle-orm';
+import { and, desc, eq, isNull } from 'drizzle-orm';
 
 export const propertyRouter = router({
-  listPublic: publicProcedure.query(async () => {
+  listPublic: publicProcedure.query(async ({ ctx }) => {
     return await db
       .select({
         id: properties.id,
@@ -31,11 +31,14 @@ export const propertyRouter = router({
       })
       .from(properties)
       .leftJoin(companies, eq(properties.companyId, companies.id))
-      .where(isNull(properties.deactivatedAt))
+      .where(and(
+        eq(properties.tenantId, ctx.tenantId),
+        isNull(properties.deactivatedAt),
+      ))
       .orderBy(desc(properties.createdAt));
   }),
 
-  list: protectedProcedure.query(async () => {
+  list: protectedProcedure.query(async ({ ctx }) => {
     return await db
       .select({
         id: properties.id,
@@ -64,12 +67,13 @@ export const propertyRouter = router({
       .from(properties)
       .leftJoin(users, eq(properties.addedBy, users.id))
       .leftJoin(companies, eq(properties.companyId, companies.id))
+      .where(eq(properties.tenantId, ctx.tenantId))
       .orderBy(desc(properties.createdAt));
   }),
 
   getById: protectedProcedure
     .input(z.object({ id: z.string() }))
-    .query(async ({ input }) => {
+    .query(async ({ input, ctx }) => {
       const [property] = await db
         .select({
           property: properties,
@@ -82,7 +86,10 @@ export const propertyRouter = router({
           },
         })
         .from(properties)
-        .where(eq(properties.id, input.id))
+        .where(and(
+          eq(properties.id, input.id),
+          eq(properties.tenantId, ctx.tenantId),
+        ))
         .leftJoin(users, eq(properties.addedBy, users.id))
         .leftJoin(companies, eq(properties.companyId, companies.id));
       
@@ -96,13 +103,14 @@ export const propertyRouter = router({
     }),
 
   create: protectedProcedure
-    .input(insertPropertySchema.omit({ id: true, createdAt: true, addedBy: true }))
+    .input(insertPropertySchema.omit({ id: true, createdAt: true, addedBy: true, tenantId: true }))
     .mutation(async ({ input, ctx }) => {
       const [newProperty] = await db
         .insert(properties)
         .values({
           ...input,
           addedBy: ctx.session.user.id,
+          tenantId: ctx.tenantId,
         })
         .returning();
       return newProperty;
@@ -111,21 +119,28 @@ export const propertyRouter = router({
   update: protectedProcedure
     .input(z.object({
       id: z.string(),
-      data: insertPropertySchema.omit({ id: true, createdAt: true, addedBy: true }).partial()
+      data: insertPropertySchema.omit({ id: true, createdAt: true, addedBy: true, tenantId: true }).partial()
     }))
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input, ctx }) => {
       const [updatedProperty] = await db
         .update(properties)
         .set(input.data)
-        .where(eq(properties.id, input.id))
+        .where(and(
+          eq(properties.id, input.id),
+          eq(properties.tenantId, ctx.tenantId),
+        ))
         .returning();
       return updatedProperty;
     }),
 
   delete: protectedProcedure
     .input(z.object({ id: z.string() }))
-    .mutation(async ({ input }) => {
-      await db.delete(properties).where(eq(properties.id, input.id));
+    .mutation(async ({ input, ctx }) => {
+      await db.delete(properties).where(and(
+        eq(properties.id, input.id),
+        eq(properties.tenantId, ctx.tenantId),
+      ));
       return { success: true };
     }),
 });
+

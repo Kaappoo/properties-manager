@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { useTenant } from '@/lib/tenant';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -17,6 +18,8 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   const registered = searchParams.get('registered') === 'true';
+  const tenant = useTenant();
+  const brandName = tenant?.name || 'Lumina';
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -57,8 +60,8 @@ export default function LoginPage() {
             <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-primary/20">
               <LogIn className="w-8 h-8 text-primary" />
             </div>
-            <CardTitle className="text-2xl font-bold text-white">Acesso Restrito</CardTitle>
-            <CardDescription className="text-white/50">Identifique-se para gerenciar o catálogo.</CardDescription>
+            <CardTitle className="text-2xl font-bold text-white">{brandName}</CardTitle>
+            <CardDescription className="text-white/50">Identifique-se para acessar o painel.</CardDescription>
           </CardHeader>
 
           <CardContent className="relative z-10">
@@ -85,7 +88,7 @@ export default function LoginPage() {
                     name="email"
                     type="email"
                     required
-                    placeholder="corretor@lumina.com"
+                    placeholder={`corretor@${brandName.toLowerCase().replace(/\s+/g, '')}.com`}
                     className="pl-12"
                   />
                 </div>

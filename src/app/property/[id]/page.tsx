@@ -5,10 +5,15 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import BrokerActions from './BrokerActions';
 import ShareButton from './ShareButton';
+import { headers } from 'next/headers';
+import { getTenantFromHeaders } from '@/lib/tenant';
 
 export default async function PropertyDetails({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const property = await propertyService.getPropertyById(id);
+  const headersList = await headers();
+  const tenant = getTenantFromHeaders(headersList);
+  const tenantId = tenant?.id || headersList.get('x-tenant-id') || '';
+  const property = await propertyService.getPropertyById(id, tenantId);
 
   if (!property) {
     notFound();

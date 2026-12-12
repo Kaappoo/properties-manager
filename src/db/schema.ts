@@ -7,17 +7,30 @@ export const propertyTypeEnum = pgEnum('property_type', ['Venda', 'Aluguel']);
 export const propertyStatusEnum = pgEnum('property_status', ['Ativo', 'Inativo']);
 export const propertyConditionEnum = pgEnum('property_condition', ['Novo', 'Seminovo']);
 
+// --- Tenant Table (White-Label SaaS) ---
+
+export const tenants = pgTable('tenants', {
+  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
+  name: text('name').notNull(),
+  slug: text('slug').notNull().unique(),
+  customDomain: text('custom_domain').unique(),
+  logoUrl: text('logo_url'),
+  logoShort: text('logo_short'),
+  primaryColor: text('primary_color'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+});
 
 // --- Auth Tables (NextAuth Standard) ---
 
 export const users = pgTable('user', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
   name: text('name'),
-  email: text('email').notNull().unique(),
+  email: text('email').notNull(),
   emailVerified: timestamp('email_verified', { mode: 'date' }),
   password: text('password'), // For credentials auth
   image: text('image'),
   isAdminn: boolean('is_adminn').default(false),
+  tenantId: text('tenant_id').notNull().references(() => tenants.id),
 });
 
 export const accounts = pgTable(
@@ -72,6 +85,7 @@ export const companies = pgTable('companies', {
   logo: text('logo'),
   website: text('website'),
   description: text('description'),
+  tenantId: text('tenant_id').notNull().references(() => tenants.id),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 });
 
@@ -93,6 +107,7 @@ export const properties = pgTable('properties', {
   floor: integer('floor'),
   condoFee: doublePrecision('condo_fee'),
 
+  tenantId: text('tenant_id').notNull().references(() => tenants.id),
   companyId: text('company_id').references(() => companies.id),
   addedBy: text('added_by').references(() => users.id),
   createdAt: timestamp('created_at').notNull().defaultNow(),
@@ -110,3 +125,5 @@ export const selectUserSchema = createSelectSchema(users);
 export const insertUserSchema = createInsertSchema(users);
 export const selectCompanySchema = createSelectSchema(companies);
 export const insertCompanySchema = createInsertSchema(companies);
+export const selectTenantSchema = createSelectSchema(tenants);
+export const insertTenantSchema = createInsertSchema(tenants);

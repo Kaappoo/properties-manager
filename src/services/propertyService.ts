@@ -1,6 +1,6 @@
 import { db } from '@/db';
 import { properties, companies, users } from '@/db/schema';
-import { eq, desc } from 'drizzle-orm';
+import { and, eq, desc } from 'drizzle-orm';
 import type { InferSelectModel } from 'drizzle-orm';
 
 /** Base property type derived directly from the Drizzle schema. */
@@ -24,17 +24,20 @@ export type CreatePropertyInput = Omit<Property, 'id' | 'createdAt' | 'status'>;
 /**
  * PropertyService using Drizzle ORM and PostgreSQL.
  * Used by both Server Components and tRPC routers.
+ * All methods are tenant-scoped.
  */
 class PropertyService {
-  /** Get all properties ordered by newest first. */
-  async getProperties(): Promise<Property[]> {
-    return db.query.properties.findMany({
-      orderBy: [desc(properties.createdAt)],
-    });
+  /** Get all properties for a tenant, ordered by newest first. */
+  async getProperties(tenantId: string): Promise<Property[]> {
+    return db
+      .select()
+      .from(properties)
+      .where(eq(properties.tenantId, tenantId))
+      .orderBy(desc(properties.createdAt));
   }
 
   /** Get a single property with its related company and author, or null if not found. */
-  async getPropertyById(id: string): Promise<PropertyWithRelations | null> {
+  async getPropertyById(id: string, tenantId: string): Promise<PropertyWithRelations | null> {
     const [row] = await db
       .select({
         property: properties,
@@ -48,7 +51,10 @@ class PropertyService {
         addedByEmail: users.email,
       })
       .from(properties)
-      .where(eq(properties.id, id))
+      .where(and(
+        eq(properties.id, id),
+        eq(properties.tenantId, tenantId),
+      ))
       .leftJoin(companies, eq(properties.companyId, companies.id))
       .leftJoin(users, eq(properties.addedBy, users.id));
 
@@ -74,3 +80,4 @@ class PropertyService {
 }
 
 export const propertyService = new PropertyService();
+

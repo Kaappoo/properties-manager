@@ -2,31 +2,40 @@ import { z } from 'zod';
 import { router, protectedProcedure } from '../trpc';
 import { db } from '@/db';
 import { companies, insertCompanySchema } from '@/db/schema';
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 
 export const companyRouter = router({
-  list: protectedProcedure.query(async () => {
+  list: protectedProcedure.query(async ({ ctx }) => {
     return await db
       .select()
       .from(companies)
+      .where(eq(companies.tenantId, ctx.tenantId))
       .orderBy(desc(companies.createdAt));
   }),
 
   getById: protectedProcedure
     .input(z.object({ id: z.string() }))
-    .query(async ({ input }) => {
-      const company = await db.query.companies.findFirst({
-        where: eq(companies.id, input.id),
-      });
+    .query(async ({ input, ctx }) => {
+      const [company] = await db
+        .select()
+        .from(companies)
+        .where(and(
+          eq(companies.id, input.id),
+          eq(companies.tenantId, ctx.tenantId),
+        ))
+        .limit(1);
       return company || null;
     }),
 
   create: protectedProcedure
-    .input(insertCompanySchema.omit({ id: true, createdAt: true }))
-    .mutation(async ({ input }) => {
+    .input(insertCompanySchema.omit({ id: true, createdAt: true, tenantId: true }))
+    .mutation(async ({ input, ctx }) => {
       const [newCompany] = await db
         .insert(companies)
-        .values(input)
+        .values({
+          ...input,
+          tenantId: ctx.tenantId,
+        })
         .returning();
       return newCompany;
     }),
@@ -34,21 +43,28 @@ export const companyRouter = router({
   update: protectedProcedure
     .input(z.object({
       id: z.string(),
-      data: insertCompanySchema.omit({ id: true, createdAt: true }).partial()
+      data: insertCompanySchema.omit({ id: true, createdAt: true, tenantId: true }).partial()
     }))
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input, ctx }) => {
       const [updatedCompany] = await db
         .update(companies)
         .set(input.data)
-        .where(eq(companies.id, input.id))
+        .where(and(
+          eq(companies.id, input.id),
+          eq(companies.tenantId, ctx.tenantId),
+        ))
         .returning();
       return updatedCompany;
     }),
 
   delete: protectedProcedure
     .input(z.object({ id: z.string() }))
-    .mutation(async ({ input }) => {
-      await db.delete(companies).where(eq(companies.id, input.id));
+    .mutation(async ({ input, ctx }) => {
+      await db.delete(companies).where(and(
+        eq(companies.id, input.id),
+        eq(companies.tenantId, ctx.tenantId),
+      ));
       return { success: true };
     }),
 });
+

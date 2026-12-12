@@ -6,8 +6,9 @@ import React, { useState } from 'react';
 import { trpc } from './client';
 
 import { SessionProvider } from 'next-auth/react';
+import { TenantProvider, type Tenant } from '@/lib/tenant';
 
-export default function Provider({ children }: { children: React.ReactNode }) {
+export default function Provider({ children, tenant }: { children: React.ReactNode; tenant: Tenant | null }) {
   const [queryClient] = useState(() => new QueryClient());
   const [trpcClient] = useState(() =>
     trpc.createClient({
@@ -21,11 +22,14 @@ export default function Provider({ children }: { children: React.ReactNode }) {
 
   return (
     <SessionProvider>
-      <trpc.Provider client={trpcClient} queryClient={queryClient}>
-        <QueryClientProvider client={queryClient}>
-          {children}
-        </QueryClientProvider>
-      </trpc.Provider>
+      <TenantProvider tenant={tenant}>
+        <trpc.Provider client={trpcClient} queryClient={queryClient}>
+          <QueryClientProvider client={queryClient}>
+            {children}
+          </QueryClientProvider>
+        </trpc.Provider>
+      </TenantProvider>
     </SessionProvider>
   );
 }
+

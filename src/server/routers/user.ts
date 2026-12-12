@@ -4,7 +4,7 @@ import { db } from '@/db';
 import { users } from '@/db/schema';
 import bcrypt from 'bcryptjs';
 import { TRPCError } from '@trpc/server';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 
 export const userRouter = router({
   register: publicProcedure
@@ -15,10 +15,17 @@ export const userRouter = router({
         password: z.string().min(6),
       })
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input, ctx }) => {
       const { name, email, password } = input;
 
-      const [existingUser] = await db.select().from(users).where(eq(users.email, email));
+      // Check email uniqueness within the tenant
+      const [existingUser] = await db
+        .select()
+        .from(users)
+        .where(and(
+          eq(users.email, email),
+          eq(users.tenantId, ctx.tenantId),
+        ));
 
       if (existingUser) {
         throw new TRPCError({
@@ -35,6 +42,7 @@ export const userRouter = router({
           name,
           email,
           password: hashedPassword,
+          tenantId: ctx.tenantId,
         })
         .returning();
 
@@ -45,13 +53,14 @@ export const userRouter = router({
       };
     }),
 
-  list: adminProcedure.query(async () => {
+  list: adminProcedure.query(async ({ ctx }) => {
     return db.select({
       id: users.id,
       name: users.name,
       email: users.email,
       isAdminn: users.isAdminn,
-    }).from(users);
+    }).from(users)
+      .where(eq(users.tenantId, ctx.tenantId));
   }),
 
   create: adminProcedure
@@ -63,10 +72,17 @@ export const userRouter = router({
         isAdminn: z.boolean().default(false),
       })
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input, ctx }) => {
       const { name, email, password, isAdminn } = input;
 
-      const [existingUser] = await db.select().from(users).where(eq(users.email, email));
+      // Check email uniqueness within the tenant
+      const [existingUser] = await db
+        .select()
+        .from(users)
+        .where(and(
+          eq(users.email, email),
+          eq(users.tenantId, ctx.tenantId),
+        ));
 
       if (existingUser) {
         throw new TRPCError({
@@ -84,6 +100,7 @@ export const userRouter = router({
           email,
           password: hashedPassword,
           isAdminn,
+          tenantId: ctx.tenantId,
         })
         .returning();
 
@@ -105,7 +122,7 @@ export const userRouter = router({
         isAdminn: z.boolean(),
       })
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input, ctx }) => {
       const { id, name, email, password, isAdminn } = input;
 
       const updateData: Record<string, unknown> = { name, email, isAdminn };
@@ -117,7 +134,10 @@ export const userRouter = router({
       const [updatedUser] = await db
         .update(users)
         .set(updateData)
-        .where(eq(users.id, id))
+        .where(and(
+          eq(users.id, id),
+          eq(users.tenantId, ctx.tenantId),
+        ))
         .returning();
 
       if (!updatedUser) {
@@ -132,3 +152,4 @@ export const userRouter = router({
       };
     }),
 });
+
