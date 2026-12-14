@@ -133,8 +133,8 @@ export default async function PropertyPage({ params }: Props) {
           </div>
         )}
 
-        <div className="mt-6 grid gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-8 space-y-8">
+        <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-8 min-w-0 space-y-8">
             <Gallery images={images} title={p.title} sold={unavailable} />
 
             <div>
@@ -193,7 +193,7 @@ export default async function PropertyPage({ params }: Props) {
             )}
           </div>
 
-          <aside className="lg:col-span-4">
+          <aside className="lg:col-span-4 min-w-0">
             <div className="lg:sticky lg:top-28 space-y-6">
               <div className="rounded-[var(--radius)] border border-border bg-card p-6 space-y-5 shadow-sm">
                 <div>

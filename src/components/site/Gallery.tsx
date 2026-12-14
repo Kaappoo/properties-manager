@@ -70,7 +70,7 @@ export default function Gallery({ images, title, sold = false }: { images: strin
     );
 
   return (
-    <div className="space-y-3">
+    <div className="min-w-0 space-y-3">
       <div className="relative aspect-[16/10] rounded-[var(--radius)] overflow-hidden bg-muted group" {...swipe}>
         <Image
           src={images[index]}
