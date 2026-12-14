@@ -182,6 +182,9 @@
   @media (max-width: 1023px) {
     .site-theme:has([data-mobile-cta]) .wa-floating { display: none; }
   }
+  /* No lonely last words: balanced headings, tidier paragraph endings */
+  .site-theme :is(h1, h2, h3) { text-wrap: balance; }
+  .site-theme :is(p, li, blockquote) { text-wrap: pretty; }
   .site-theme ::selection {
     background-color: var(--primary-soft);
     color: inherit;
