@@ -52,8 +52,8 @@ export default function PropertyCard({
           <span className="rounded-full bg-background/90 text-foreground px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide">
             {p.type === 'Aluguel' ? 'Aluguel' : 'Venda'}
           </span>
-          {!p.isSold && p.condition === 'Novo' ? (
-            <span className="rounded-full bg-primary text-primary-foreground px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide">Novo</span>
+          {!p.isSold && p.condition !== 'Seminovo' ? (
+            <span className="rounded-full bg-primary text-primary-foreground px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide">{p.condition}</span>
           ) : null}
         </div>
         {p.isSold && <SoldRibbon />}

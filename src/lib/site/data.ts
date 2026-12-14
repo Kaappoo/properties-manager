@@ -6,6 +6,7 @@ import { db } from '@/db';
 import { companies, properties, siteSettings, tenants } from '@/db/schema';
 import { DEFAULT_SITE_SETTINGS, parseSiteSettings, type SiteSettings } from './settings';
 import { slugify } from './format';
+import type { PropertyCondition } from './constants';
 
 // Cache tags are per tenant, so saving in one tenant's back-office never
 // refreshes (or leaks into) another tenant's site.
@@ -71,7 +72,7 @@ export type PublicProperty = {
   description: string;
   type: 'Venda' | 'Aluguel';
   kind: string;
-  condition: 'Novo' | 'Seminovo';
+  condition: PropertyCondition;
   price: number;
   bedrooms: number;
   bathrooms: number;

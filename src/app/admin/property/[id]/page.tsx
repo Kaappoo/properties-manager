@@ -35,7 +35,7 @@ export default async function PropertyDetails({ params }: { params: Promise<{ id
         <div className="flex flex-wrap items-center gap-2">
           {property.soldAt && <span className="px-3 py-1 rounded-full bg-red-500/10 text-red-500 border border-red-500/20 text-[10px] font-bold uppercase tracking-wider">Vendido em {new Date(property.soldAt).toLocaleDateString()}</span>}
           {property.deactivatedAt && <span className="px-3 py-1 rounded-full bg-orange-500/10 text-orange-500 border border-orange-500/20 text-[10px] font-bold uppercase tracking-wider">Desativado em {new Date(property.deactivatedAt).toLocaleDateString()}</span>}
-          <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${property.condition === 'Novo' ? 'bg-primary/10 text-primary border border-primary/20' : 'bg-emerald-400/10 text-emerald-400 border border-emerald-400/20'}`}>
+          <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${property.condition === 'Novo' ? 'bg-primary/10 text-primary border border-primary/20' : property.condition === 'Na planta' ? 'bg-amber-400/10 text-amber-400 border border-amber-400/20' : 'bg-emerald-400/10 text-emerald-400 border border-emerald-400/20'}`}>
             {property.condition}
           </span>
           <span className="px-3 py-1 rounded-full bg-white/5 border border-white/5 text-[10px] font-bold text-white/60 uppercase tracking-wider">
