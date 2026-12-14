@@ -2,11 +2,11 @@ import { pgTable, text, integer, doublePrecision, timestamp, pgEnum, primaryKey,
 import { createSelectSchema, createInsertSchema } from 'drizzle-zod';
 import { z } from 'zod';
 import type { AdapterAccountType } from 'next-auth/adapters';
-import { LEAD_STATUSES, PROPERTY_KINDS } from '@/lib/site/constants';
+import { LEAD_STATUSES, PROPERTY_CONDITIONS, PROPERTY_KINDS } from '@/lib/site/constants';
 
 export const propertyTypeEnum = pgEnum('property_type', ['Venda', 'Aluguel']);
 export const propertyStatusEnum = pgEnum('property_status', ['Ativo', 'Inativo']);
-export const propertyConditionEnum = pgEnum('property_condition', ['Novo', 'Seminovo']);
+export const propertyConditionEnum = pgEnum('property_condition', PROPERTY_CONDITIONS);
 export const propertyKindEnum = pgEnum('property_kind', PROPERTY_KINDS);
 export const leadStatusEnum = pgEnum('lead_status', LEAD_STATUSES);
 

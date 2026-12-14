@@ -5,6 +5,7 @@ import type { SiteSettings } from '@/lib/site/settings';
 import type { PublicProperty } from '@/lib/site/data';
 import { formatPrice, propertyPath } from '@/lib/site/format';
 import PropertySpecs from './PropertySpecs';
+import SoldRibbon from './SoldRibbon';
 
 export function locationLabel(p: PublicProperty, showAddress: boolean) {
   if (showAddress) return p.address;
@@ -51,12 +52,11 @@ export default function PropertyCard({
           <span className="rounded-full bg-background/90 text-foreground px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide">
             {p.type === 'Aluguel' ? 'Aluguel' : 'Venda'}
           </span>
-          {p.isSold ? (
-            <span className="rounded-full bg-red-600 text-white px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide">Vendido</span>
-          ) : p.condition === 'Novo' ? (
-            <span className="rounded-full bg-primary text-primary-foreground px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide">Novo</span>
+          {!p.isSold && p.condition !== 'Seminovo' ? (
+            <span className="rounded-full bg-primary text-primary-foreground px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide">{p.condition}</span>
           ) : null}
         </div>
+        {p.isSold && <SoldRibbon />}
       </div>
       <div className="flex flex-1 flex-col gap-3 p-5">
         <div>
@@ -80,6 +80,7 @@ export default function PropertyCard({
             <span className="text-xs text-muted-foreground">Cond. {formatPrice(p.condoFee)}</span>
           ) : null}
         </div>
+        {p.isSold && <SoldRibbon />}
       </div>
     </article>
   );

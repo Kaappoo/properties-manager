@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { PROPERTY_KINDS, type PropertyKind } from '@/lib/site/constants';
+import { PROPERTY_CONDITIONS, PROPERTY_KINDS, type PropertyCondition, type PropertyKind } from '@/lib/site/constants';
 import { GalleryUpload } from './ImageUpload';
 
 /** What the form sends to property.create / property.update */
@@ -31,7 +31,7 @@ export type PropertyFormValues = {
   neighborhood?: string;
   image: string;
   images: string[];
-  condition: 'Novo' | 'Seminovo';
+  condition: PropertyCondition;
   highlights: string[];
   companyId?: string;
   featured: boolean;
@@ -55,7 +55,7 @@ export type PropertyFormInitial = {
   neighborhood?: string | null;
   image: string;
   images?: string[] | null;
-  condition: 'Novo' | 'Seminovo';
+  condition: PropertyCondition;
   highlights: string[];
   companyId: string | null;
   featured?: boolean | null;
@@ -95,7 +95,7 @@ export default function PropertyForm({
     companyId: initial?.companyId ?? '',
     image: initial?.image ?? '',
     images: initial?.images ?? [],
-    condition: initial?.condition ?? ('Novo' as 'Novo' | 'Seminovo'),
+    condition: initial?.condition ?? ('Novo' as PropertyCondition),
     highlights: initial?.highlights ?? [],
     featured: initial?.featured ?? false,
     showOnSite: initial?.showOnSite ?? true,
@@ -233,13 +233,14 @@ export default function PropertyForm({
 
             <div className="space-y-2">
               <Label>Estado do Imóvel</Label>
-              <Select value={formData.condition} onValueChange={(value) => set({ condition: value as 'Novo' | 'Seminovo' })}>
+              <Select value={formData.condition} onValueChange={(value) => set({ condition: value as PropertyCondition })}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Novo">Novo</SelectItem>
-                  <SelectItem value="Seminovo">Seminovo</SelectItem>
+                  {PROPERTY_CONDITIONS.map((c) => (
+                    <SelectItem key={c} value={c}>{c}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>

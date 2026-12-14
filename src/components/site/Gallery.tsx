@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Building, ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
+import SoldRibbon from './SoldRibbon';
 
 /** Main photo + thumbnails, with a full-screen viewer (keyboard & swipe friendly). */
-export default function Gallery({ images, title, sold = false }: { images: string[]; title: string; sold?: boolean }) {
+export default function Gallery({ images, title, sold = false, soldRibbon = false }: { images: string[]; title: string; sold?: boolean; soldRibbon?: boolean }) {
   const [index, setIndex] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
   const [touchX, setTouchX] = useState<number | null>(null);
@@ -30,9 +31,10 @@ export default function Gallery({ images, title, sold = false }: { images: strin
 
   if (count === 0) {
     return (
-      <div className="aspect-[16/10] rounded-[var(--radius)] bg-muted flex flex-col items-center justify-center text-muted-foreground">
+      <div className="relative overflow-hidden aspect-[16/10] rounded-[var(--radius)] bg-muted flex flex-col items-center justify-center text-muted-foreground">
         <Building className="w-12 h-12 mb-2" />
         <span className="text-sm">Fotos em breve</span>
+        {soldRibbon && <SoldRibbon size="lg" />}
       </div>
     );
   }
@@ -80,6 +82,7 @@ export default function Gallery({ images, title, sold = false }: { images: strin
           sizes="(max-width: 1024px) 100vw, 66vw"
           className={`object-cover ${sold ? 'grayscale' : ''}`}
         />
+        {soldRibbon && <SoldRibbon size="lg" />}
         {arrows()}
         <button
           type="button"

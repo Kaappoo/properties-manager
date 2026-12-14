@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X } from 'lucide-react';
+import { Lock, Menu, X } from 'lucide-react';
 
 export default function MobileMenu({ links }: { links: { href: string; label: string }[] }) {
   const [open, setOpen] = useState(false);
@@ -35,6 +35,11 @@ export default function MobileMenu({ links }: { links: { href: string; label: st
                 </Link>
               </li>
             ))}
+            <li className="mt-2 pt-2 border-t border-border">
+              <Link href="/admin" rel="nofollow" className="flex items-center gap-2 py-3 text-sm font-medium text-muted-foreground hover:text-foreground">
+                <Lock className="w-4 h-4" /> Área do corretor
+              </Link>
+            </li>
           </ul>
         </nav>
       )}

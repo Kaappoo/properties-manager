@@ -431,7 +431,7 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
               <ToggleRow label="Valor do condomínio" checked={s.listing.showCondoFee} onChange={(v) => update('listing', { showCondoFee: v })} />
               <ToggleRow label="Construtora" checked={s.listing.showBuilder} onChange={(v) => update('listing', { showBuilder: v })} />
               <ToggleRow label="Endereço completo" hint="Desligado: mostra só bairro e cidade." checked={s.listing.showAddress} onChange={(v) => update('listing', { showAddress: v })} />
-              <ToggleRow label="Mostrar imóveis vendidos" hint="Aparecem no fim da lista com o selo “Vendido”." checked={s.listing.showSold} onChange={(v) => update('listing', { showSold: v })} />
+              <ToggleRow label="Mostrar imóveis vendidos" hint="Aparecem no fim das listagens de imóveis com uma faixa “Vendido”. Desligado: somem da listagem (o link direto continua funcionando)." checked={s.listing.showSold} onChange={(v) => update('listing', { showSold: v })} />
             </CardContent>
           </Card>
           <Card className={cardCls}>

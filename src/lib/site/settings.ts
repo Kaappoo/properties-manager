@@ -260,7 +260,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     showCondoFee: true,
     showBuilder: true,
     showAddress: true,
-    showSold: false,
+    showSold: true,
   },
   sections: [
     section('hero', 'Encontre o imóvel ideal para você', 'Apartamentos, casas e oportunidades selecionadas, com atendimento direto pelo WhatsApp.'),

@@ -135,7 +135,7 @@ export default async function PropertyPage({ params }: Props) {
 
         <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
           <div className="lg:col-span-8 min-w-0 space-y-8">
-            <Gallery images={images} title={p.title} sold={unavailable} />
+            <Gallery images={images} title={p.title} sold={unavailable} soldRibbon={p.isSold} />
 
             <div>
               <div className="flex flex-wrap gap-2 mb-3">

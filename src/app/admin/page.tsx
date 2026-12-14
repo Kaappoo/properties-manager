@@ -17,6 +17,7 @@ import {
   Building
 } from 'lucide-react';
 import Link from 'next/link';
+import { PROPERTY_CONDITIONS, type PropertyCondition } from '@/lib/site/constants';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader } from '@/components/ui/card';
@@ -45,7 +46,7 @@ export default function Home() {
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<'Todos' | PropertyType>('Todos');
   const [statusFilter, setStatusFilter] = useState<'Ativos' | 'Vendidos' | 'Desativados' | 'Todos'>('Ativos');
-  const [conditionFilter, setConditionFilter] = useState<'Todos' | 'Novo' | 'Seminovo'>('Todos');
+  const [conditionFilter, setConditionFilter] = useState<'Todos' | PropertyCondition>('Todos');
 
   const filteredProperties = useMemo(() => {
     return properties.filter(prop => {
@@ -137,8 +138,9 @@ export default function Home() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Todos">Todos Estados</SelectItem>
-                      <SelectItem value="Novo">Novo</SelectItem>
-                      <SelectItem value="Seminovo">Seminovo</SelectItem>
+                      {PROPERTY_CONDITIONS.map((c) => (
+                        <SelectItem key={c} value={c}>{c}</SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -173,7 +175,7 @@ export default function Home() {
                   ))}
                 </div>
                 <div className="flex bg-white/5 p-1 rounded-lg border border-white/5">
-                  {(['Todos', 'Novo', 'Seminovo'] as const).map(c => (
+                  {(['Todos', ...PROPERTY_CONDITIONS] as const).map(c => (
                     <Button
                       key={c}
                       variant={conditionFilter === c ? "default" : "ghost"}
@@ -252,7 +254,7 @@ export default function Home() {
                             ) : (
                               <Badge
                                 variant={prop.condition === 'Novo' ? 'default' : 'secondary'}
-                                className={`uppercase text-[8px] px-1 py-0 tracking-wider ${prop.condition === 'Novo' ? 'bg-primary/20 text-primary border-primary/30 hover:bg-primary/30' : 'bg-emerald-400/10 text-emerald-400 border-emerald-400/20 hover:bg-emerald-400/20'}`}
+                                className={`uppercase text-[8px] px-1 py-0 tracking-wider ${prop.condition === 'Novo' ? 'bg-primary/20 text-primary border-primary/30 hover:bg-primary/30' : prop.condition === 'Na planta' ? 'bg-amber-400/10 text-amber-400 border-amber-400/20 hover:bg-amber-400/20' : 'bg-emerald-400/10 text-emerald-400 border-emerald-400/20 hover:bg-emerald-400/20'}`}
                               >
                                 {prop.condition}
                               </Badge>
@@ -283,7 +285,7 @@ export default function Home() {
                       ) : (
                         <Badge
                           variant={prop.condition === 'Novo' ? 'default' : 'secondary'}
-                          className={`uppercase text-[10px] tracking-wider ${prop.condition === 'Novo' ? 'bg-primary/20 text-primary border-primary/30 hover:bg-primary/30' : 'bg-emerald-400/10 text-emerald-400 border-emerald-400/20 hover:bg-emerald-400/20'}`}
+                          className={`uppercase text-[10px] tracking-wider ${prop.condition === 'Novo' ? 'bg-primary/20 text-primary border-primary/30 hover:bg-primary/30' : prop.condition === 'Na planta' ? 'bg-amber-400/10 text-amber-400 border-amber-400/20 hover:bg-amber-400/20' : 'bg-emerald-400/10 text-emerald-400 border-emerald-400/20 hover:bg-emerald-400/20'}`}
                         >
                           {prop.condition}
                         </Badge>
