@@ -1,3 +1,9 @@
+/**
+ * CSS-variable colours wrapped in color-mix so Tailwind opacity modifiers work
+ * (`bg-background/90`). A bare `var(--x)` silently drops the whole class.
+ */
+const v = (name) => `color-mix(in oklab, var(${name}) calc(<alpha-value> * 100%), transparent)`;
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
@@ -9,43 +15,53 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        background: 'var(--background)',
-        foreground: 'var(--foreground)',
+        background: v('--background'),
+        foreground: v('--foreground'),
         primary: {
-          DEFAULT: 'var(--primary)',
+          DEFAULT: v('--primary'),
           dark: 'oklch(0.78 0.14 81.05)',
-          foreground: 'var(--primary-foreground)',
+          foreground: v('--primary-foreground'),
         },
         card: {
-          DEFAULT: 'var(--card)',
-          foreground: 'var(--card-foreground)',
+          DEFAULT: v('--card'),
+          foreground: v('--card-foreground'),
         },
         popover: {
-          DEFAULT: 'var(--popover)',
-          foreground: 'var(--popover-foreground)',
+          DEFAULT: v('--popover'),
+          foreground: v('--popover-foreground'),
         },
         secondary: {
-          DEFAULT: 'var(--secondary)',
-          foreground: 'var(--secondary-foreground)',
+          DEFAULT: v('--secondary'),
+          foreground: v('--secondary-foreground'),
         },
         muted: {
-          DEFAULT: 'var(--muted)',
-          foreground: 'var(--muted-foreground)',
+          DEFAULT: v('--muted'),
+          foreground: v('--muted-foreground'),
         },
         accent: {
-          DEFAULT: 'var(--accent)',
-          foreground: 'var(--accent-foreground)',
+          DEFAULT: v('--accent'),
+          foreground: v('--accent-foreground'),
         },
         destructive: {
-          DEFAULT: 'var(--destructive)',
-          foreground: 'var(--destructive-foreground)',
+          DEFAULT: v('--destructive'),
+          foreground: v('--destructive-foreground'),
         },
-        // Public site helpers (opacity modifiers don't work with plain CSS-variable colours in Tailwind 3)
-        'primary-soft': 'var(--primary-soft)',
-        'primary-strong': 'var(--primary-strong)',
-        border: 'var(--border)',
-        input: 'var(--input)',
-        ring: 'var(--ring)',
+        sidebar: {
+          DEFAULT: v('--sidebar'),
+          foreground: v('--sidebar-foreground'),
+          primary: v('--sidebar-primary'),
+          'primary-foreground': v('--sidebar-primary-foreground'),
+          accent: v('--sidebar-accent'),
+          'accent-foreground': v('--sidebar-accent-foreground'),
+          border: v('--sidebar-border'),
+          ring: v('--sidebar-ring'),
+        },
+        // Public site helpers
+        'primary-soft': v('--primary-soft'),
+        'primary-strong': v('--primary-strong'),
+        border: v('--border'),
+        input: v('--input'),
+        ring: v('--ring'),
       },
       fontFamily: {
         sans: ['var(--font-outfit)', 'sans-serif'],

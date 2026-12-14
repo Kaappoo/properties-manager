@@ -194,7 +194,4 @@
     @apply backdrop-blur-md border border-white/10 shadow-lg rounded-2xl;
   }
 
-  .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-amber-500;
-  }
 }
