@@ -4,8 +4,9 @@ import type { PropertyFilters } from '@/lib/site/data';
 
 type CityOption = { slug: string; name: string };
 
+// 16px text on phones so iOS doesn't zoom into the page when a select is tapped.
 const selectCls =
-  'h-11 w-full rounded-[var(--radius)] border border-border bg-background text-foreground px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary';
+  'h-12 sm:h-11 w-full rounded-[var(--radius)] border border-border bg-background text-foreground px-3 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary';
 
 /**
  * Plain GET form (works without JavaScript and keeps result URLs shareable/indexable).
@@ -81,7 +82,7 @@ export default function SearchForm({
       )}
       <button
         type="submit"
-        className="h-11 inline-flex items-center justify-center gap-2 rounded-[var(--radius)] bg-primary text-primary-foreground px-6 font-semibold hover:bg-primary-strong transition-colors"
+        className="h-12 sm:h-11 inline-flex items-center justify-center gap-2 rounded-[var(--radius)] bg-primary text-primary-foreground px-6 font-semibold hover:bg-primary-strong transition-colors"
       >
         <Search className="w-4 h-4" /> Buscar
       </button>

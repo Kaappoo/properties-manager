@@ -7,6 +7,7 @@ import { PropertyGrid } from './PropertyCard';
 import SearchForm from './SearchForm';
 import WhatsAppButton from './WhatsAppButton';
 import Breadcrumbs from './Breadcrumbs';
+import FiltersPanel from './FiltersPanel';
 
 const PAGE_SIZE = 12;
 
@@ -95,7 +96,8 @@ export default function ListingView({
         </p>
       </div>
 
-      <div className="rounded-[var(--radius)] border border-border bg-card p-3 mb-6">
+      <div className="mb-6">
+      <FiltersPanel defaultOpen={results.length === 0} activeCount={[filters.tipo, filters.categoria, fixedLocation ? undefined : filters.cidade, filters.quartos].filter(Boolean).length}>
         <SearchForm
           compact
           cities={locations.map((c) => ({ slug: c.slug, name: c.name }))}
@@ -103,18 +105,21 @@ export default function ListingView({
           showRent={settings.navigation.showRent}
           showSale={settings.navigation.showSale}
         />
+      </FiltersPanel>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
+      {/* Phones: chips and sort options scroll sideways instead of stacking into a wall above the results */}
+      <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between mb-8">
         {cityGroup && cityGroup.neighborhoods.length > 0 ? (
-          <div className="flex flex-wrap gap-2" aria-label="Bairros">
+          <div className="-mx-4 px-4 flex gap-2 overflow-x-auto md:mx-0 md:px-0 md:flex-wrap md:overflow-visible [scrollbar-width:none]" role="group" aria-label="Bairros">
             {cityGroup.neighborhoods.map((n) => {
               const active = filters.bairro === n.slug;
               return (
                 <Link
                   key={n.slug}
                   href={active ? `/imoveis/${cityGroup.slug}` : `/imoveis/${cityGroup.slug}/${n.slug}`}
-                  className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${active ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:border-primary'}`}
+                  aria-current={active ? 'page' : undefined}
+                  className={`shrink-0 whitespace-nowrap inline-flex items-center min-h-10 rounded-full border px-4 text-sm transition-colors ${active ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:border-primary'}`}
                 >
                   {n.name} <span className="opacity-60">({n.count})</span>
                 </Link>
@@ -122,10 +127,10 @@ export default function ListingView({
             })}
           </div>
         ) : (
-          <span />
+          <span className="hidden md:block" />
         )}
-        <div className="flex items-center gap-2 text-sm">
-          <span className="text-muted-foreground">Ordenar:</span>
+        <div className="-mx-4 px-4 flex items-center gap-2 text-sm overflow-x-auto md:mx-0 md:px-0 [scrollbar-width:none]" role="group" aria-label="Ordenar resultados">
+          <span className="shrink-0 text-muted-foreground">Ordenar:</span>
           {[
             ['', 'Recentes'],
             ['menor-preco', 'Menor preço'],
@@ -136,7 +141,8 @@ export default function ListingView({
               <Link
                 key={value}
                 href={pageHref(basePath, { ...queryFilters, ordem: value || undefined }, 1)}
-                className={`rounded-full px-3 py-1 ${active ? 'bg-foreground text-background' : 'hover:bg-muted'}`}
+                aria-current={active ? 'true' : undefined}
+                className={`shrink-0 whitespace-nowrap inline-flex items-center min-h-10 rounded-full px-4 ${active ? 'bg-foreground text-background font-medium' : 'border border-border hover:bg-muted'}`}
                 rel="nofollow"
               >
                 {label}
@@ -147,7 +153,7 @@ export default function ListingView({
       </div>
 
       {pageItems.length > 0 ? (
-        <PropertyGrid properties={pageItems} listing={settings.listing} priorityFirst />
+        <PropertyGrid properties={pageItems} listing={settings.listing} priorityFirst label={`Resultados: ${title}`} />
       ) : (
         <div className="rounded-[var(--radius)] border border-dashed border-border p-10 md:p-16 text-center">
           <SearchX className="w-10 h-10 mx-auto text-muted-foreground mb-4" />
@@ -156,7 +162,11 @@ export default function ListingView({
             Temos opções que ainda não estão no site. Conte para a gente o que você precisa.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <WhatsAppButton contacts={settings.whatsapp.contacts} message={settings.whatsapp.defaultMessage} />
+            <WhatsAppButton
+              contacts={settings.whatsapp.contacts}
+              message={settings.whatsapp.defaultMessage}
+              fallback={{ href: '/contato', label: 'Fale com a gente', className: 'border-transparent bg-primary text-primary-foreground hover:bg-primary-strong hover:opacity-100' }}
+            />
             <Link href="/imoveis" className="inline-flex items-center h-12 px-6 rounded-[var(--radius)] border border-border font-semibold hover:bg-muted">
               Limpar filtros
             </Link>
@@ -167,7 +177,7 @@ export default function ListingView({
       {totalPages > 1 && (
         <nav className="mt-10 flex items-center justify-center gap-2" aria-label="Paginação">
           {current > 1 && (
-            <Link href={pageHref(basePath, queryFilters, current - 1)} className="inline-flex items-center gap-1 h-10 px-4 rounded-[var(--radius)] border border-border hover:bg-muted">
+            <Link href={pageHref(basePath, queryFilters, current - 1)} className="inline-flex items-center gap-1 h-11 px-4 rounded-[var(--radius)] border border-border hover:bg-muted">
               <ChevronLeft className="w-4 h-4" /> Anterior
             </Link>
           )}
@@ -175,7 +185,7 @@ export default function ListingView({
             Página {current} de {totalPages}
           </span>
           {current < totalPages && (
-            <Link href={pageHref(basePath, queryFilters, current + 1)} className="inline-flex items-center gap-1 h-10 px-4 rounded-[var(--radius)] border border-border hover:bg-muted">
+            <Link href={pageHref(basePath, queryFilters, current + 1)} className="inline-flex items-center gap-1 h-11 px-4 rounded-[var(--radius)] border border-border hover:bg-muted">
               Próxima <ChevronRight className="w-4 h-4" />
             </Link>
           )}

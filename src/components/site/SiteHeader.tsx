@@ -17,7 +17,7 @@ export function navLinks(nav: SiteSettings['navigation']) {
 export default function SiteHeader({ settings }: { settings: SiteSettings }) {
   const links = navLinks(settings.navigation);
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
+    <header className="sticky top-0 z-40 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 md:h-20 flex items-center justify-between gap-4">
         <Logo company={settings.company} />
         <nav className="hidden md:flex items-center gap-7" aria-label="Menu principal">

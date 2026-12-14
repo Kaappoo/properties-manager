@@ -150,6 +150,14 @@ export default async function PropertyPage({ params }: Props) {
                   {locationLabel(p, listing.showAddress)}
                 </p>
               )}
+              <div className="mt-5 lg:hidden">
+                <PriceLabel property={p} listing={listing} className="block text-3xl font-bold" />
+                {listing.showCondoFee && p.condoFee ? (
+                  <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
+                    <Receipt className="w-4 h-4" /> Condomínio {formatPrice(p.condoFee)}/mês
+                  </p>
+                ) : null}
+              </div>
             </div>
 
             <PropertySpecs property={p} listing={listing} size="lg" />
@@ -205,7 +213,14 @@ export default async function PropertyPage({ params }: Props) {
                     </p>
                   ) : null}
                 </div>
-                <WhatsAppButton contacts={whatsapp.contacts} message={message} propertyId={p.id} label="Quero saber mais" className="w-full" />
+                <WhatsAppButton
+                  contacts={whatsapp.contacts}
+                  message={message}
+                  propertyId={p.id}
+                  label="Quero saber mais"
+                  className="w-full"
+                  fallback={{ href: '#contato', label: 'Quero saber mais', className: 'border-transparent bg-primary text-primary-foreground hover:bg-primary-strong hover:opacity-100' }}
+                />
                 <ShareButton title={p.title} url={url} />
                 <p className="flex items-center gap-2 text-xs text-muted-foreground">
                   <Hash className="w-3.5 h-3.5" /> Código do imóvel: <span className="font-mono font-semibold">{p.id.slice(0, 8).toUpperCase()}</span>
@@ -233,16 +248,24 @@ export default async function PropertyPage({ params }: Props) {
         )}
       </div>
 
-      {/* Mobile: WhatsApp always one tap away */}
-      {whatsapp.contacts.length > 0 && (
-        <div data-mobile-cta className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-border bg-background/95 backdrop-blur p-3 flex items-center gap-3">
-          <div className="min-w-0 flex-1">
-            <PriceLabel property={p} listing={listing} className="block font-bold truncate" />
-            <p className="text-xs text-muted-foreground truncate">{p.title}</p>
-          </div>
-          <WhatsAppButton contacts={whatsapp.contacts} message={message} propertyId={p.id} label="WhatsApp" className="h-11 px-5" />
+      {/* Phones: price + contact always one tap away (lead form when no WhatsApp is set up) */}
+      <div
+        data-mobile-cta
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-border bg-background/95 backdrop-blur p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center gap-3"
+      >
+        <div className="min-w-0 flex-1">
+          <PriceLabel property={p} listing={listing} className="block font-bold truncate" />
+          <p className="text-xs text-muted-foreground truncate">{p.title}</p>
         </div>
-      )}
+        <WhatsAppButton
+          contacts={whatsapp.contacts}
+          message={message}
+          propertyId={p.id}
+          label="WhatsApp"
+          className="h-12 px-5 shrink-0"
+          fallback={{ href: '#contato', label: 'Tenho interesse', className: 'border-transparent bg-primary text-primary-foreground hover:bg-primary-strong hover:opacity-100' }}
+        />
+      </div>
     </>
   );
 }
