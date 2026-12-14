@@ -5,43 +5,63 @@ import { Share2, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface ShareButtonProps {
-  propertyId: string;
+  /** Absolute public URL of the property page (descriptive slug). */
+  url: string;
+  title: string;
 }
 
-export default function ShareButton({ propertyId }: ShareButtonProps) {
-  const [copied, setCopied] = useState(false);
+export default function ShareButton({ url, title }: ShareButtonProps) {
+  const [status, setStatus] = useState<'idle' | 'copied' | 'error'>('idle');
 
   const handleShare = async () => {
+    // Phones: open the native share sheet (WhatsApp, e-mail…). Desktop: copy the link.
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title, url });
+        return;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+      }
+    }
     try {
-      const shareUrl = `${window.location.origin}/imovel/${propertyId}`;
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      await navigator.clipboard.writeText(url);
+      setStatus('copied');
+      setTimeout(() => setStatus('idle'), 2500);
     } catch (err) {
       console.error('Falha ao copiar link:', err);
+      setStatus('error');
     }
   };
 
   return (
-    <Button
-      onClick={handleShare}
-      className={`w-full py-6 rounded-2xl font-semibold border transition-all flex items-center justify-center gap-2 shadow-xl ${
-        copied
-          ? 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border-emerald-500/20 shadow-emerald-500/5'
-          : 'bg-white/5 hover:bg-white/10 text-white border-white/10 hover:border-white/20'
-      }`}
-    >
-      {copied ? (
-        <>
-          <Check className="w-5 h-5 animate-in zoom-in duration-200" />
-          Link Copiado!
-        </>
-      ) : (
-        <>
-          <Share2 className="w-5 h-5" />
-          Gerar Link p/ Cliente
-        </>
+    <div>
+      <Button
+        type="button"
+        variant="outline"
+        size="lg"
+        onClick={handleShare}
+        className={`w-full ${status === 'copied' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20' : 'border-white/10 bg-white/5 text-white hover:bg-white/10'}`}
+      >
+        {status === 'copied' ? (
+          <>
+            <Check className="w-4 h-4" aria-hidden="true" />
+            Link copiado
+          </>
+        ) : (
+          <>
+            <Share2 className="w-4 h-4" aria-hidden="true" />
+            Enviar link para cliente
+          </>
+        )}
+      </Button>
+      <p className="sr-only" aria-live="polite">
+        {status === 'copied' ? 'Link copiado para a área de transferência.' : ''}
+      </p>
+      {status === 'error' && (
+        <p role="alert" className="mt-2 text-xs text-white/70 break-all">
+          Não foi possível copiar. Copie o link: {url}
+        </p>
       )}
-    </Button>
+    </div>
   );
 }

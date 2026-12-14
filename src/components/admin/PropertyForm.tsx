@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { Plus, Save, X, Globe, Star } from 'lucide-react';
+import { useEffect, useId, useMemo, useState } from 'react';
+import { Plus, Save, X, Globe, Star, AlertCircle, Loader2 } from 'lucide-react';
 import { trpc } from '@/lib/trpc/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -64,17 +64,34 @@ export type PropertyFormInitial = {
 
 const str = (n: number | null | undefined) => (n === null || n === undefined ? '' : String(n));
 
+/** Money typed the Brazilian way: "890.000" or "1.234,56" -> 890000 / 1234.56 */
+const parseMoney = (v: string) => Number(v.replace(/\./g, '').replace(',', '.'));
+const moneyStr = (n: number | null | undefined) => (n === null || n === undefined ? '' : String(n).replace('.', ','));
+const cleanMoney = (v: string) => v.replace(/[^\d.,]/g, '');
+const formatBRL = (v: string) => {
+  const n = parseMoney(v);
+  if (!v || !Number.isFinite(n)) return null;
+  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
+};
+/** Stops the mouse wheel from silently changing a focused number field. */
+const blurOnWheel = (e: React.WheelEvent<HTMLInputElement>) => e.currentTarget.blur();
+
 export default function PropertyForm({
   initial,
   submitLabel,
   isPending,
+  error,
   onSubmit,
 }: {
   initial?: PropertyFormInitial;
   submitLabel: string;
   isPending: boolean;
+  /** Shown next to the submit button. */
+  error?: string | null;
   onSubmit: (values: PropertyFormValues) => void;
 }) {
+  const uid = useId();
+  const fid = (name: string) => `${uid}-${name}`;
   const { data: companies = [] } = trpc.company.list.useQuery();
 
   const [formData, setFormData] = useState({
@@ -82,13 +99,13 @@ export default function PropertyForm({
     description: initial?.description ?? '',
     type: initial?.type ?? ('Venda' as 'Venda' | 'Aluguel'),
     kind: initial?.kind ?? ('Apartamento' as PropertyKind),
-    price: str(initial?.price),
+    price: moneyStr(initial?.price),
     bedrooms: str(initial?.bedrooms),
     bathrooms: str(initial?.bathrooms),
     parkingSpots: str(initial?.parkingSpots),
     area: str(initial?.area),
     floor: str(initial?.floor),
-    condoFee: str(initial?.condoFee),
+    condoFee: moneyStr(initial?.condoFee),
     address: initial?.address ?? '',
     city: initial?.city ?? '',
     neighborhood: initial?.neighborhood ?? '',
@@ -100,7 +117,25 @@ export default function PropertyForm({
     featured: initial?.featured ?? false,
     showOnSite: initial?.showOnSite ?? true,
   });
-  const set = (patch: Partial<typeof formData>) => setFormData((prev) => ({ ...prev, ...patch }));
+  const [dirty, setDirty] = useState(false);
+  const set = (patch: Partial<typeof formData>) => {
+    setDirty(true);
+    setFormData((prev) => ({ ...prev, ...patch }));
+  };
+
+  // Unsaved-changes guard (reload, close tab, external link). Off while saving.
+  useEffect(() => {
+    if (!dirty || isPending) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [dirty, isPending]);
+
+  const pricePreview = useMemo(() => formatBRL(formData.price), [formData.price]);
+  const condoPreview = useMemo(() => formatBRL(formData.condoFee), [formData.condoFee]);
 
   const [newHighlight, setNewHighlight] = useState('');
   const addHighlight = () => {
@@ -117,13 +152,13 @@ export default function PropertyForm({
       description: formData.description,
       type: formData.type,
       kind: formData.kind,
-      price: Number(formData.price),
+      price: parseMoney(formData.price),
       bedrooms: Number(formData.bedrooms),
       bathrooms: Number(formData.bathrooms),
       parkingSpots: Number(formData.parkingSpots),
       area: Number(formData.area),
       floor: formData.floor ? Number(formData.floor) : undefined,
-      condoFee: formData.condoFee ? Number(formData.condoFee) : undefined,
+      condoFee: formData.condoFee ? parseMoney(formData.condoFee) : undefined,
       address: formData.address,
       city: formData.city.trim() || undefined,
       neighborhood: formData.neighborhood.trim() || undefined,
@@ -172,9 +207,9 @@ export default function PropertyForm({
             </div>
 
             <div className="space-y-2">
-              <Label>Tipo de Imóvel</Label>
+              <Label id={fid('kind-label')} htmlFor={fid('kind')}>Tipo de imóvel</Label>
               <Select value={formData.kind} onValueChange={(value) => set({ kind: value as PropertyKind })}>
-                <SelectTrigger>
+                <SelectTrigger id={fid('kind')} aria-labelledby={`${fid('kind-label')} ${fid('kind')}`}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -188,11 +223,11 @@ export default function PropertyForm({
             </div>
 
             <div className="space-y-2">
-              <Label>Construtora Responsável</Label>
+              <Label id={fid('company-label')} htmlFor={fid('company')}>Construtora (opcional)</Label>
               <div className="flex gap-2">
                 <Select value={formData.companyId || null} onValueChange={(value) => set({ companyId: value ?? '' })}>
-                  <SelectTrigger className="flex-1">
-                    <SelectValue placeholder="Selecione (opcional)">
+                  <SelectTrigger id={fid('company')} aria-labelledby={`${fid('company-label')} ${fid('company')}`} className="flex-1">
+                    <SelectValue placeholder="Nenhuma">
                       {formData.companyId ? companies.find((c) => c.id === formData.companyId)?.name : null}
                     </SelectValue>
                   </SelectTrigger>
@@ -209,6 +244,7 @@ export default function PropertyForm({
                     type="button"
                     variant="outline"
                     size="icon"
+                    aria-label="Remover construtora"
                     onClick={() => set({ companyId: '' })}
                     className="shrink-0 border-white/5 bg-black/40 hover:bg-white/10"
                   >
@@ -219,9 +255,9 @@ export default function PropertyForm({
             </div>
 
             <div className="space-y-2">
-              <Label>Tipo de Negócio</Label>
+              <Label id={fid('type-label')} htmlFor={fid('type')}>Negócio</Label>
               <Select value={formData.type} onValueChange={(value) => set({ type: value as 'Venda' | 'Aluguel' })}>
-                <SelectTrigger>
+                <SelectTrigger id={fid('type')} aria-labelledby={`${fid('type-label')} ${fid('type')}`}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -232,9 +268,9 @@ export default function PropertyForm({
             </div>
 
             <div className="space-y-2">
-              <Label>Estado do Imóvel</Label>
+              <Label id={fid('condition-label')} htmlFor={fid('condition')}>Estado do imóvel</Label>
               <Select value={formData.condition} onValueChange={(value) => set({ condition: value as PropertyCondition })}>
-                <SelectTrigger>
+                <SelectTrigger id={fid('condition')} aria-labelledby={`${fid('condition-label')} ${fid('condition')}`}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -246,15 +282,21 @@ export default function PropertyForm({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="price">{formData.type === 'Aluguel' ? 'Aluguel mensal (R$)' : 'Preço (R$)'}</Label>
+              <Label htmlFor="price">{formData.type === 'Aluguel' ? 'Aluguel mensal (R$)' : 'Valor de venda (R$)'}</Label>
               <Input
                 id="price"
                 required
                 value={formData.price}
-                onChange={(e) => set({ price: e.target.value })}
-                type="number"
-                placeholder="Ex: 500000"
+                onChange={(e) => set({ price: cleanMoney(e.target.value) })}
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                aria-describedby="price-preview"
+                placeholder="Ex: 890000"
               />
+              <p id="price-preview" className="text-sm text-white/70 tabular-nums min-h-5" aria-live="polite">
+                {pricePreview ?? '\u00a0'}
+              </p>
             </div>
 
             <div className="space-y-2 md:col-span-2">
@@ -281,7 +323,7 @@ export default function PropertyForm({
               <Label htmlFor="city">Cidade</Label>
               <Input id="city" value={formData.city} onChange={(e) => set({ city: e.target.value })} placeholder="Ex: São Paulo" />
             </div>
-            <p className="md:col-span-2 -mt-3 text-xs text-white/40">
+            <p className="md:col-span-2 -mt-3 text-xs text-white/70">
               Bairro e cidade aparecem nos filtros do site e ajudam o Google a mostrar o imóvel para quem busca na região. Escreva
               sempre do mesmo jeito (ex: &quot;São Paulo&quot;).
             </p>
@@ -303,7 +345,6 @@ export default function PropertyForm({
                 ['parkingSpots', 'Vagas', true, ''],
                 ['area', 'Área (m²)', true, ''],
                 ['floor', 'Andar (se apto)', false, 'Ex: 5'],
-                ['condoFee', 'Condomínio (R$)', false, 'Ex: 1500'],
               ] as const
             ).map(([key, label, required, placeholder]) => (
               <div key={key} className="space-y-2">
@@ -313,11 +354,31 @@ export default function PropertyForm({
                   required={required}
                   value={formData[key]}
                   onChange={(e) => set({ [key]: e.target.value })}
+                  onWheel={blurOnWheel}
                   type="number"
+                  inputMode={key === 'area' ? 'decimal' : 'numeric'}
+                  min={0}
+                  step={key === 'area' ? 'any' : 1}
                   placeholder={placeholder}
                 />
               </div>
             ))}
+            <div className="space-y-2 col-span-2">
+              <Label htmlFor="condoFee">Condomínio (R$)</Label>
+              <Input
+                id="condoFee"
+                value={formData.condoFee}
+                onChange={(e) => set({ condoFee: cleanMoney(e.target.value) })}
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                aria-describedby="condo-preview"
+                placeholder="Ex: 1500"
+              />
+              <p id="condo-preview" className="text-sm text-white/70 tabular-nums min-h-5" aria-live="polite">
+                {condoPreview ?? '\u00a0'}
+              </p>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -342,9 +403,10 @@ export default function PropertyForm({
           </div>
 
           <div className="space-y-4">
-            <Label>Destaques e Comodidades</Label>
+            <Label htmlFor="new-highlight">Destaques e comodidades</Label>
             <div className="flex gap-2">
               <Input
+                id="new-highlight"
                 value={newHighlight}
                 onChange={(e) => setNewHighlight(e.target.value)}
                 onKeyDown={(e) => {
@@ -356,8 +418,8 @@ export default function PropertyForm({
                 placeholder="Ex: Piscina Aquecida"
                 className="flex-1"
               />
-              <Button type="button" variant="secondary" size="icon" onClick={addHighlight}>
-                <Plus className="w-5 h-5 text-primary" />
+              <Button type="button" variant="secondary" size="icon" onClick={addHighlight} aria-label="Adicionar destaque">
+                <Plus className="w-5 h-5 text-primary" aria-hidden="true" />
               </Button>
             </div>
 
@@ -365,19 +427,20 @@ export default function PropertyForm({
               {formData.highlights.map((highlight, index) => (
                 <span
                   key={index}
-                  className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 text-primary-light px-3 py-1.5 rounded-full text-sm"
+                  className="inline-flex items-center gap-1 bg-primary/10 border border-primary/20 text-primary pl-3 pr-1 py-0.5 rounded-full text-sm"
                 >
                   {highlight}
                   <button
                     type="button"
+                    aria-label={`Remover destaque: ${highlight}`}
                     onClick={() => set({ highlights: formData.highlights.filter((_, i) => i !== index) })}
-                    className="hover:text-white transition-colors"
+                    className="flex h-10 w-10 md:h-7 md:w-7 items-center justify-center rounded-full hover:bg-white/10 hover:text-white transition-colors"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <X className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </span>
               ))}
-              {formData.highlights.length === 0 && <p className="text-xs text-white/30 italic">Nenhum destaque adicionado ainda.</p>}
+              {formData.highlights.length === 0 && <p className="text-sm text-white/70">Nenhum destaque adicionado ainda.</p>}
             </div>
           </div>
         </CardContent>
@@ -394,7 +457,7 @@ export default function PropertyForm({
               <Globe className="w-5 h-5 text-primary mt-0.5 shrink-0" />
               <span>
                 <span className="block text-sm font-medium text-white">Mostrar no site</span>
-                <span className="block text-xs text-white/40">
+                <span className="block text-xs text-white/70">
                   Desligado: o imóvel não aparece nas listagens, mas links enviados a clientes continuam funcionando.
                 </span>
               </span>
@@ -406,7 +469,7 @@ export default function PropertyForm({
               <Star className="w-5 h-5 text-primary mt-0.5 shrink-0" />
               <span>
                 <span className="block text-sm font-medium text-white">Destaque</span>
-                <span className="block text-xs text-white/40">Aparece na seção &quot;Imóveis em destaque&quot; da página inicial.</span>
+                <span className="block text-xs text-white/70">Aparece na seção &quot;Imóveis em destaque&quot; da página inicial.</span>
               </span>
             </span>
             <Switch checked={formData.featured} onCheckedChange={(v) => set({ featured: v })} />
@@ -414,7 +477,13 @@ export default function PropertyForm({
         </CardContent>
       </Card>
 
-      <div className="pt-6">
+      <div className="pt-2 space-y-4">
+        {error && (
+          <div role="alert" className="flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
+            <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
+            <p>{error}</p>
+          </div>
+        )}
         <Button
           type="submit"
           size="lg"
@@ -422,10 +491,13 @@ export default function PropertyForm({
           className="w-full shadow-[0_0_20px_rgba(246,199,35,0.3)] hover:shadow-[0_0_30px_rgba(246,199,35,0.5)]"
         >
           {isPending ? (
-            <span className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+            <>
+              <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+              Salvando…
+            </>
           ) : (
             <>
-              <Save className="w-5 h-5 mr-2" />
+              <Save className="w-5 h-5" aria-hidden="true" />
               {submitLabel}
             </>
           )}

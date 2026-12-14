@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { cloneElement, isValidElement, useEffect, useId, useRef, useState, type ReactElement } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -17,6 +17,7 @@ import {
   Building2,
   LayoutList,
   SlidersHorizontal,
+  AlertCircle,
 } from 'lucide-react';
 import { trpc } from '@/lib/trpc/client';
 import {
@@ -37,6 +38,7 @@ import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@/components/ui/tabs';
 import { SingleImageUpload } from '@/components/admin/ImageUpload';
+import NoWhatsappBanner from '@/components/admin/NoWhatsappBanner';
 
 const newId = () => Math.random().toString(36).slice(2, 10);
 
@@ -53,11 +55,40 @@ function Field({
   children: React.ReactNode;
   className?: string;
 }) {
+  const id = useId();
+  const labelId = `${id}-label`;
+  const descId = `${id}-desc`;
+  const described = error || hint ? descId : undefined;
+  // A lone Input/Textarea gets the label via htmlFor; anything else (pickers,
+  // uploads) is announced as a group named by the label.
+  const single = isValidElement(children) && (children.type === Input || children.type === Textarea);
+  const control = single
+    ? cloneElement(children as ReactElement<Record<string, unknown>>, {
+        id,
+        'aria-describedby': described,
+        'aria-invalid': error ? true : undefined,
+      })
+    : children;
   return (
-    <div className={`space-y-2 ${className}`}>
-      <Label>{label}</Label>
-      {children}
-      {error ? <p className="text-xs text-red-400">{error}</p> : hint ? <p className="text-xs text-white/40">{hint}</p> : null}
+    <div
+      className={`space-y-2 ${className}`}
+      role={single ? undefined : 'group'}
+      aria-labelledby={single ? undefined : labelId}
+      aria-describedby={single ? undefined : described}
+    >
+      <Label id={labelId} htmlFor={single ? id : undefined}>
+        {label}
+      </Label>
+      {control}
+      {error ? (
+        <p id={descId} className="text-xs text-red-300">
+          {error}
+        </p>
+      ) : hint ? (
+        <p id={descId} className="text-xs text-white/70">
+          {hint}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -77,7 +108,7 @@ function ToggleRow({
     <label className="flex items-center justify-between gap-4 py-2 cursor-pointer">
       <span>
         <span className="block text-sm font-medium text-white">{label}</span>
-        {hint && <span className="block text-xs text-white/40">{hint}</span>}
+        {hint && <span className="block text-xs text-white/70">{hint}</span>}
       </span>
       <Switch checked={checked} onCheckedChange={onChange} />
     </label>
@@ -85,21 +116,73 @@ function ToggleRow({
 }
 
 const cardCls = 'border-white/5 bg-black/40';
+/** Below md the tabs wrap into a 3-column grid of buttons, so all six stay visible. */
+const tabCls =
+  'h-auto min-h-11 flex-col justify-center gap-1 rounded-lg border border-white/10 px-1 py-2 text-xs text-white/70 whitespace-normal text-center leading-tight data-[active]:border-primary/40 data-[active]:bg-primary/15 data-[active]:text-primary ' +
+  'md:h-11 md:flex-row md:gap-2 md:rounded-none md:border-0 md:px-3 md:py-0 md:text-sm md:whitespace-nowrap md:data-[active]:bg-transparent md:data-[active]:text-white';
+
+type TabId = 'empresa' | 'aparencia' | 'inicio' | 'imoveis' | 'whatsapp' | 'seo';
+const TAB_IDS: TabId[] = ['empresa', 'aparencia', 'inicio', 'imoveis', 'whatsapp', 'seo'];
+/** Which tab holds the field at this validation path. */
+const tabForPath = (path: string): TabId => {
+  const root = path.split('.')[0];
+  if (root === 'company') return 'empresa';
+  if (root === 'theme') return 'aparencia';
+  if (root === 'sections' || root === 'testimonials') return 'inicio';
+  if (root === 'listing' || root === 'navigation') return 'imoveis';
+  if (root === 'whatsapp') return 'whatsapp';
+  return 'seo';
+};
 
 export default function SiteSettingsEditor({ initial }: { initial: SiteSettings }) {
   const [s, setS] = useState<SiteSettings>(initial);
+  const [baseline, setBaseline] = useState<SiteSettings>(initial);
   const [saved, setSaved] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [tab, setTab] = useState<TabId>('empresa');
+  const tabsRef = useRef<HTMLDivElement>(null);
   const utils = trpc.useUtils();
+
+  const dirty = JSON.stringify(s) !== JSON.stringify(baseline);
 
   const save = trpc.site.updateSettings.useMutation({
     onSuccess: (data) => {
       utils.site.getSettings.setData(undefined, data);
+      setBaseline(data);
+      setS(data);
+      setFormError(null);
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     },
-    onError: (err) => alert('Erro ao salvar: ' + err.message),
+    onError: (e) => {
+      console.error('Erro ao salvar configurações:', e);
+      setFormError('Não foi possível salvar. Verifique a conexão e tente de novo.');
+    },
   });
+
+  // Unsaved-changes guard (reload, close tab, "Abrir o site"). Off while saving.
+  useEffect(() => {
+    if (!dirty || save.isPending) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [dirty, save.isPending]);
+
+  // Deep link from other admin pages, e.g. /admin/site#whatsapp
+  useEffect(() => {
+    const fromHash = window.location.hash.slice(1) as TabId;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync from the URL
+    if (TAB_IDS.includes(fromHash)) setTab(fromHash);
+  }, []);
+
+  const goToTab = (id: TabId) => {
+    setTab(id);
+    requestAnimationFrame(() => tabsRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+  };
 
   const update = <K extends keyof SiteSettings>(key: K, patch: Partial<SiteSettings[K]>) =>
     setS((prev) => ({ ...prev, [key]: { ...prev[key], ...patch } }));
@@ -124,38 +207,48 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
       const map: Record<string, string> = {};
       for (const issue of parsed.error.issues) map[issue.path.join('.')] = issue.message;
       setErrors(map);
-      alert('Alguns campos precisam de correção (marcados em vermelho).');
+      const firstTab = TAB_IDS.find((t) => Object.keys(map).some((path) => tabForPath(path) === t)) ?? 'empresa';
+      const n = Object.keys(map).length;
+      setFormError(`${n === 1 ? 'Um campo precisa' : `${n} campos precisam`} de correção (marcados em vermelho).`);
+      goToTab(firstTab);
       return;
     }
     setErrors({});
+    setFormError(null);
     save.mutate(parsed.data);
   };
 
   return (
-    <div className="p-6 md:p-8 pb-32 max-w-5xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+    <div className="px-4 py-6 md:p-8 pb-32 max-w-5xl mx-auto">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 mb-6 md:mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-white">Configurar Site</h1>
-          <p className="text-white/50 text-sm mt-1">Tudo o que aparece no site da empresa. As mudanças entram no ar ao salvar.</p>
+          <h1 className="text-2xl md:text-3xl font-bold text-white">Configurar site</h1>
+          <p className="text-white/70 text-sm mt-1">Tudo o que aparece no site da empresa. As mudanças entram no ar ao salvar.</p>
         </div>
         <a
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
+          className="inline-flex h-11 md:h-auto items-center gap-2 text-sm text-primary hover:underline self-start sm:self-auto"
         >
-          <ExternalLink className="w-4 h-4" /> Abrir o site
+          <ExternalLink className="w-4 h-4" aria-hidden="true" /> Abrir o site
         </a>
       </div>
 
-      <Tabs defaultValue="empresa">
-        <TabsList>
-          <TabsTab value="empresa"><Building2 className="w-4 h-4" /> Empresa</TabsTab>
-          <TabsTab value="aparencia"><Palette className="w-4 h-4" /> Aparência</TabsTab>
-          <TabsTab value="inicio"><LayoutList className="w-4 h-4" /> Página inicial</TabsTab>
-          <TabsTab value="imoveis"><SlidersHorizontal className="w-4 h-4" /> Exibição</TabsTab>
-          <TabsTab value="whatsapp"><MessageCircle className="w-4 h-4" /> WhatsApp</TabsTab>
-          <TabsTab value="seo"><Search className="w-4 h-4" /> Google</TabsTab>
+      {tab !== 'whatsapp' && (
+        <div className="mb-6 empty:hidden">
+          <NoWhatsappBanner contactsCount={s.whatsapp.contacts.length} onGoToWhatsapp={() => goToTab('whatsapp')} />
+        </div>
+      )}
+
+      <Tabs value={tab} onValueChange={(v) => setTab(v as TabId)} ref={tabsRef} className="scroll-mt-4">
+        <TabsList className="grid grid-cols-3 gap-1 border-b-0 md:flex md:border-b [&>[data-slot=tabs-indicator]]:hidden md:[&>[data-slot=tabs-indicator]]:block">
+          <TabsTab value="empresa" className={tabCls}><Building2 className="w-4 h-4" aria-hidden="true" /> Empresa</TabsTab>
+          <TabsTab value="aparencia" className={tabCls}><Palette className="w-4 h-4" aria-hidden="true" /> Aparência</TabsTab>
+          <TabsTab value="inicio" className={tabCls}><LayoutList className="w-4 h-4" aria-hidden="true" /> Página inicial</TabsTab>
+          <TabsTab value="imoveis" className={tabCls}><SlidersHorizontal className="w-4 h-4" aria-hidden="true" /> Exibição</TabsTab>
+          <TabsTab value="whatsapp" className={tabCls}><MessageCircle className="w-4 h-4" aria-hidden="true" /> WhatsApp</TabsTab>
+          <TabsTab value="seo" className={tabCls}><Search className="w-4 h-4" aria-hidden="true" /> Google</TabsTab>
         </TabsList>
 
         {/* EMPRESA */}
@@ -258,7 +351,7 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
                     onChange={(e) => update('theme', { primaryColor: e.target.value })}
                     className="h-10 w-14 rounded-md border border-white/10 bg-transparent cursor-pointer"
                   />
-                  <Input className="max-w-[140px]" value={s.theme.primaryColor} onChange={(e) => update('theme', { primaryColor: e.target.value })} placeholder={THEME_PRESETS[s.theme.preset].primary} />
+                  <Input aria-label="Código da cor principal (hex)" className="max-w-[140px]" value={s.theme.primaryColor} onChange={(e) => update('theme', { primaryColor: e.target.value })} placeholder={THEME_PRESETS[s.theme.preset].primary} />
                   {s.theme.primaryColor && (
                     <Button type="button" variant="ghost" size="sm" onClick={() => update('theme', { primaryColor: '' })}>
                       Usar cor do tema
@@ -288,7 +381,7 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
                       >
                         {FONT_OPTIONS[id].label}
                       </span>
-                      <span className="text-xs text-white/40">{FONT_OPTIONS[id].description}</span>
+                      <span className="text-xs text-white/70">{FONT_OPTIONS[id].description}</span>
                     </button>
                   ))}
                 </div>
@@ -314,7 +407,7 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
 
         {/* PÁGINA INICIAL */}
         <TabsPanel value="inicio" className="space-y-4">
-          <p className="text-sm text-white/50">
+          <p className="text-sm text-white/70">
             Ligue ou desligue as seções e use as setas para mudar a ordem em que aparecem na página inicial.
           </p>
           {s.sections.map((sec, i) => (
@@ -322,10 +415,10 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
               <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="flex flex-col">
-                    <button type="button" onClick={() => moveSection(i, -1)} disabled={i === 0} className="p-1 text-white/50 hover:text-white disabled:opacity-20" aria-label="Subir seção">
+                    <button type="button" onClick={() => moveSection(i, -1)} disabled={i === 0} className="flex h-11 w-11 md:h-7 md:w-7 items-center justify-center rounded text-white/70 hover:text-white disabled:opacity-30" aria-label={`Subir seção ${SECTION_TYPES[sec.type].label}`}>
                       <ArrowUp className="w-4 h-4" />
                     </button>
-                    <button type="button" onClick={() => moveSection(i, 1)} disabled={i === s.sections.length - 1} className="p-1 text-white/50 hover:text-white disabled:opacity-20" aria-label="Descer seção">
+                    <button type="button" onClick={() => moveSection(i, 1)} disabled={i === s.sections.length - 1} className="flex h-11 w-11 md:h-7 md:w-7 items-center justify-center rounded text-white/70 hover:text-white disabled:opacity-30" aria-label={`Descer seção ${SECTION_TYPES[sec.type].label}`}>
                       <ArrowDown className="w-4 h-4" />
                     </button>
                   </div>
@@ -334,7 +427,7 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
                     <CardDescription className="text-xs">{SECTION_TYPES[sec.type].description}</CardDescription>
                   </div>
                 </div>
-                <Switch checked={sec.enabled} onCheckedChange={(v) => updateSection(sec.id, { enabled: v })} aria-label="Mostrar seção" />
+                <Switch checked={sec.enabled} onCheckedChange={(v) => updateSection(sec.id, { enabled: v })} aria-label={`Mostrar seção ${SECTION_TYPES[sec.type].label}`} />
               </CardHeader>
               {sec.enabled && (
                 <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -371,6 +464,7 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
                       {s.testimonials.map((t, ti) => (
                         <div key={t.id} className="grid grid-cols-1 md:grid-cols-[200px_1fr_auto] gap-2 items-start">
                           <Input
+                            aria-label={`Nome do cliente (depoimento ${ti + 1})`}
                             placeholder="Nome do cliente"
                             value={t.name}
                             onChange={(e) =>
@@ -379,6 +473,7 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
                           />
                           <Textarea
                             rows={2}
+                            aria-label={`Texto do depoimento ${ti + 1}`}
                             placeholder="O que o cliente disse"
                             value={t.text}
                             onChange={(e) =>
@@ -389,7 +484,7 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
                             type="button"
                             variant="ghost"
                             size="icon"
-                            aria-label="Remover depoimento"
+                            aria-label={`Remover depoimento ${ti + 1}`}
                             onClick={() => setS((prev) => ({ ...prev, testimonials: prev.testimonials.filter((x) => x.id !== t.id) }))}
                           >
                             <Trash2 className="w-4 h-4 text-red-400" />
@@ -458,7 +553,9 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
             </CardHeader>
             <CardContent className="space-y-3">
               {s.whatsapp.contacts.length === 0 && (
-                <p className="text-sm text-amber-400">Nenhum contato cadastrado: os botões de WhatsApp não vão aparecer no site.</p>
+                <p role="status" className="rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-200">
+                  Nenhum contato cadastrado: os botões de WhatsApp não vão aparecer no site. Toque em “Adicionar contato”.
+                </p>
               )}
               {s.whatsapp.contacts.map((c, ci) => {
                 const setContact = (patch: Partial<typeof c>) =>
@@ -479,7 +576,7 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
                       variant="ghost"
                       size="icon"
                       className="md:mt-7"
-                      aria-label="Remover contato"
+                      aria-label={`Remover contato ${c.name || ci + 1}`}
                       onClick={() => update('whatsapp', { contacts: s.whatsapp.contacts.filter((x) => x.id !== c.id) })}
                     >
                       <Trash2 className="w-4 h-4 text-red-400" />
@@ -570,13 +667,21 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
       </Tabs>
 
       {/* Sticky save bar */}
-      <div className="fixed bottom-0 right-0 left-0 md:left-64 z-30 border-t border-white/10 bg-background/95 backdrop-blur px-6 py-3 flex items-center justify-end gap-3">
-        {saved && (
-          <span className="text-sm text-emerald-400 flex items-center gap-1">
-            <Check className="w-4 h-4" /> Salvo! O site já foi atualizado.
-          </span>
-        )}
-        <Button onClick={handleSave} disabled={save.isPending} size="lg" className="px-6">
+      <div className="fixed bottom-0 right-0 left-0 md:left-64 z-30 border-t border-white/10 bg-background/95 backdrop-blur px-4 md:px-6 py-3 flex items-center justify-end gap-3">
+        <div className="mr-auto min-w-0 text-sm" aria-live="polite">
+          {formError ? (
+            <p role="alert" className="flex items-start gap-1.5 text-red-300">
+              <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" /> {formError}
+            </p>
+          ) : saved ? (
+            <p className="flex items-center gap-1.5 text-emerald-300">
+              <Check className="w-4 h-4 shrink-0" aria-hidden="true" /> Salvo! O site já foi atualizado.
+            </p>
+          ) : dirty ? (
+            <p className="text-white/70">Alterações não salvas</p>
+          ) : null}
+        </div>
+        <Button onClick={handleSave} disabled={save.isPending} size="lg" className="px-6 shrink-0">
           {save.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           Salvar alterações
         </Button>

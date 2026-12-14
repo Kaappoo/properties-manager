@@ -154,9 +154,10 @@ export const leads = pgTable('leads', {
 
 // Zod schemas for validation
 export const selectPropertySchema = createSelectSchema(properties);
+// `null` clears the date (reactivating a property); z.coerce alone would turn null into 1970.
 export const insertPropertySchema = createInsertSchema(properties, {
-  soldAt: z.coerce.date().optional(),
-  deactivatedAt: z.coerce.date().optional(),
+  soldAt: z.union([z.null(), z.coerce.date()]).optional(),
+  deactivatedAt: z.union([z.null(), z.coerce.date()]).optional(),
 });
 export const selectUserSchema = createSelectSchema(users);
 export const insertUserSchema = createInsertSchema(users);

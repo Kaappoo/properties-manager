@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { CldUploadWidget } from 'next-cloudinary';
 import { ArrowLeft, ArrowRight, ImagePlus, Star, X } from 'lucide-react';
@@ -10,10 +10,18 @@ type UploadResult = { info?: unknown };
 
 // The Cloudinary widget throws when the cloud name is missing; show a hint instead of crashing the page.
 const cloudinaryReady = !!process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+let warned = false;
 function NotConfigured() {
+  useEffect(() => {
+    if (warned) return;
+    warned = true;
+    console.warn(
+      'Upload de imagens desativado: defina NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME e NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET no .env.',
+    );
+  }, []);
   return (
-    <p className="text-xs text-amber-400 border border-dashed border-amber-400/40 rounded-lg p-4">
-      Envio de imagens indisponível: configure NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME e NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET no .env.
+    <p className="text-sm text-amber-200 border border-dashed border-amber-400/40 rounded-lg p-4">
+      Envio de fotos ainda não está ativado. Fale com o suporte.
     </p>
   );
 }
@@ -45,7 +53,7 @@ export function SingleImageUpload({
         <button
           type="button"
           onClick={() => onChange('')}
-          className="absolute top-2 right-2 bg-black/70 rounded-full p-1.5 text-white opacity-90 hover:opacity-100"
+          className="absolute top-1 right-1 bg-black/70 rounded-full p-2.5 md:p-1.5 text-white opacity-90 hover:opacity-100"
           aria-label="Remover imagem"
         >
           <X className="w-4 h-4" />
@@ -67,10 +75,10 @@ export function SingleImageUpload({
           type="button"
           variant="outline"
           onClick={() => open()}
-          className={`w-full max-w-xs ${aspect} h-auto flex flex-col items-center justify-center gap-2 border-dashed bg-white/5 hover:bg-white/10 border-white/20`}
+          className={`w-full max-w-xs ${aspect} h-auto md:h-auto flex flex-col items-center justify-center gap-2 border-dashed bg-white/5 hover:bg-white/10 border-white/20`}
         >
-          <ImagePlus className="w-6 h-6 text-white/50" />
-          <span className="text-xs text-white/50">{label}</span>
+          <ImagePlus className="w-6 h-6 text-white/70" aria-hidden="true" />
+          <span className="text-sm text-white/80">{label}</span>
         </Button>
       )}
     </CldUploadWidget>
@@ -110,25 +118,25 @@ export function GalleryUpload({
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
         {all.map((url, i) => (
           <div key={`${url}-${i}`} className="relative aspect-[4/3] rounded-lg overflow-hidden border border-white/10 group bg-white/5">
-            <Image src={url} alt={`Foto ${i + 1}`} fill sizes="200px" className="object-cover" />
+            <Image src={url} alt={`Foto ${i + 1}`} fill sizes="(min-width: 768px) 200px, 50vw" loading={i === 0 ? "eager" : "lazy"} className="object-cover" />
             {i === 0 && (
-              <span className="absolute top-2 left-2 bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">
+              <span className="absolute top-2 left-2 bg-primary text-primary-foreground text-xs font-bold px-2 py-0.5 rounded-full">
                 Capa
               </span>
             )}
             <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 p-1.5 bg-gradient-to-t from-black/80 to-transparent">
               <div className="flex gap-1">
-                <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="p-1 rounded bg-black/60 text-white disabled:opacity-30" aria-label="Mover para a esquerda">
+                <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="p-2 md:p-1 rounded bg-black/60 text-white disabled:opacity-30" aria-label="Mover para a esquerda">
                   <ArrowLeft className="w-3.5 h-3.5" />
                 </button>
-                <button type="button" onClick={() => move(i, 1)} disabled={i === all.length - 1} className="p-1 rounded bg-black/60 text-white disabled:opacity-30" aria-label="Mover para a direita">
+                <button type="button" onClick={() => move(i, 1)} disabled={i === all.length - 1} className="p-2 md:p-1 rounded bg-black/60 text-white disabled:opacity-30" aria-label="Mover para a direita">
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
                 {i !== 0 && (
                   <button
                     type="button"
                     onClick={() => set([url, ...all.filter((_, j) => j !== i)])}
-                    className="p-1 rounded bg-black/60 text-white"
+                    className="p-2 md:p-1 rounded bg-black/60 text-white"
                     aria-label="Usar como capa"
                     title="Usar como capa"
                   >
@@ -136,7 +144,7 @@ export function GalleryUpload({
                   </button>
                 )}
               </div>
-              <button type="button" onClick={() => set(all.filter((_, j) => j !== i))} className="p-1 rounded bg-red-500/80 text-white" aria-label="Remover foto">
+              <button type="button" onClick={() => set(all.filter((_, j) => j !== i))} className="p-2 md:p-1 rounded bg-red-500/80 text-white" aria-label="Remover foto">
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -161,18 +169,18 @@ export function GalleryUpload({
                 pending.current = all;
                 open();
               }}
-              className="aspect-[4/3] h-auto flex flex-col items-center justify-center gap-2 border-dashed bg-white/5 hover:bg-white/10 border-white/20"
+              className="aspect-[4/3] h-auto md:h-auto flex flex-col items-center justify-center gap-2 border-dashed bg-white/5 hover:bg-white/10 border-white/20"
             >
-              <ImagePlus className="w-6 h-6 text-white/50" />
-              <span className="text-xs text-white/50">Adicionar fotos</span>
+              <ImagePlus className="w-6 h-6 text-white/70" aria-hidden="true" />
+              <span className="text-sm text-white/80">Adicionar fotos</span>
             </Button>
           )}
         </CldUploadWidget>
         )}
       </div>
       {!cloudinaryReady && <NotConfigured />}
-      <p className="text-xs text-white/40">
-        A primeira foto é a capa. Use as setas para ordenar e a estrela para escolher a capa. Requer Cloudinary configurado no .env.
+      <p className="text-xs text-white/70">
+        A primeira foto é a capa. Use as setas para ordenar e a estrela para escolher a capa.
       </p>
     </div>
   );

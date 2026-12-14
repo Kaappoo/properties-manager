@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { trpc } from '@/lib/trpc/client';
 import { 
   Building, 
@@ -22,6 +22,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogClose,
 } from '@/components/ui/dialog';
 import { Card, CardContent, CardHeader, CardFooter } from '@/components/ui/card';
 import Image from 'next/image';
@@ -44,9 +45,28 @@ export default function ConstrutorasPage() {
     }
   });
 
+  const [toDelete, setToDelete] = useState<{ id: string; name: string } | null>(null);
   const deleteCompany = trpc.company.delete.useMutation({
-    onSuccess: () => refetch()
+    onSuccess: () => {
+      setToDelete(null);
+      refetch();
+    },
   });
+
+  // Active (not sold, not deactivated) properties per construtora.
+  const { data: properties } = trpc.property.list.useQuery();
+  const { activeByCompany, totalByCompany } = useMemo(() => {
+    const active = new Map<string, number>();
+    const total = new Map<string, number>();
+    for (const p of properties ?? []) {
+      if (!p.companyName) continue;
+      total.set(p.companyName, (total.get(p.companyName) ?? 0) + 1);
+      if (p.soldAt || p.deactivatedAt) continue;
+      active.set(p.companyName, (active.get(p.companyName) ?? 0) + 1);
+    }
+    return { activeByCompany: active, totalByCompany: total };
+  }, [properties]);
+  const linkedToDelete = toDelete ? totalByCompany.get(toDelete.name) ?? 0 : 0;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,23 +74,23 @@ export default function ConstrutorasPage() {
   };
 
   return (
-    <div className="p-8 pb-20 max-w-6xl mx-auto">
+    <div className="px-4 py-6 md:p-8 pb-20 max-w-6xl mx-auto">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-10">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 md:mb-10">
         <div>
-          <h1 className="text-3xl font-bold text-white mb-2 tracking-tight">Construtoras Parceiras</h1>
-          <p className="text-white/40 text-sm">Gerencie as empresas responsáveis pelos empreendimentos.</p>
+          <h1 className="text-2xl md:text-3xl font-bold text-white mb-1 md:mb-2 tracking-tight">Construtoras parceiras</h1>
+          <p className="text-white/70 text-sm">Gerencie as empresas responsáveis pelos empreendimentos.</p>
         </div>
         
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger render={<Button className="shadow-lg shadow-primary/10" />}>
-            <Plus className="w-5 h-5 mr-2" />
-            Nova Construtora
+          <DialogTrigger render={<Button className="w-full sm:w-auto" />}>
+            <Plus className="w-5 h-5" aria-hidden="true" />
+            Nova construtora
           </DialogTrigger>
           <DialogContent className="sm:max-w-[525px] bg-neutral-900 border-white/5">
             <form onSubmit={handleSubmit}>
               <DialogHeader>
-                <DialogTitle>Cadastrar Construtora</DialogTitle>
+                <DialogTitle>Cadastrar construtora</DialogTitle>
                 <DialogDescription>
                   Adicione uma nova parceira ao sistema.
                 </DialogDescription>
@@ -86,7 +106,7 @@ export default function ConstrutorasPage() {
                     placeholder="Ex: Cyrela, Mitre, etc."
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="website">Website (URL)</Label>
                     <Input 
@@ -136,24 +156,24 @@ export default function ConstrutorasPage() {
           </div>
         ) : companies.length > 0 ? (
           companies.map((company) => (
-            <Card key={company.id} className="bg-white/[0.02] border-white/5 group hover:bg-white/[0.04] transition-all relative">
+            <Card key={company.id} className="bg-white/[0.02] border-white/5 hover:bg-white/[0.04] transition-colors relative">
               <CardHeader className="flex flex-row items-start justify-between pb-2">
                 <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-center overflow-hidden">
                   {company.logo ? (
                     <Image src={company.logo} alt={company.name} width={64} height={64} className="w-full h-full object-contain p-2" />
                   ) : (
-                    <Building className="w-8 h-8 text-white/20" />
+                    <Building className="w-8 h-8 text-white/40" aria-hidden="true" />
                   )}
                 </div>
-                <Button 
-                  variant="ghost" 
+                <Button
+                  variant="ghost"
                   size="icon"
-                  className="opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-500/10 text-white/30 hover:text-red-400"
-                  onClick={() => {
-                    if (confirm('Excluir esta construtora?')) deleteCompany.mutate({ id: company.id });
-                  }}
+                  aria-label={`Excluir construtora ${company.name}`}
+                  title="Excluir construtora"
+                  className="-mr-2 -mt-2 text-white/60 hover:bg-red-500/10 hover:text-red-400"
+                  onClick={() => setToDelete({ id: company.id, name: company.name })}
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-4 h-4" aria-hidden="true" />
                 </Button>
               </CardHeader>
               <CardContent className="space-y-1">
@@ -165,28 +185,61 @@ export default function ConstrutorasPage() {
                     rel="noopener noreferrer"
                     className="text-primary text-xs font-medium flex items-center gap-1 hover:underline pb-2"
                   >
-                    <Globe className="w-3 h-3" />
-                    Website Oficial
-                    <ExternalLink className="w-2 h-2" />
+                    <Globe className="w-3 h-3" aria-hidden="true" />
+                    Site da construtora
+                    <ExternalLink className="w-3 h-3" aria-hidden="true" />
                   </a>
                 )}
-                <p className="text-sm text-white/40 line-clamp-2 min-h-[2.5rem]">
+                <p className="text-sm text-white/70 line-clamp-2 min-h-[2.5rem]">
                   {company.description || 'Nenhuma descrição fornecida.'}
                 </p>
               </CardContent>
               <CardFooter className="pt-4 border-t border-white/5 flex items-center justify-between">
-                <span className="text-[10px] text-white/20 uppercase font-bold tracking-widest">Ativos</span>
-                <span className="text-sm font-bold text-white/60">--</span>
+                <span className="text-xs text-white/70 font-semibold">Imóveis ativos</span>
+                <span className="text-sm font-bold text-white tabular-nums">
+                  {properties ? activeByCompany.get(company.name) ?? 0 : '…'}
+                </span>
               </CardFooter>
             </Card>
           ))
         ) : (
           <div className="col-span-full py-20 text-center bg-white/[0.02] border border-dashed border-white/10 rounded-3xl">
-            <Building className="w-12 h-12 text-white/10 mx-auto mb-4" />
-            <p className="text-white/40 font-medium">Nenhuma construtora cadastrada ainda.</p>
+            <Building className="w-12 h-12 text-white/30 mx-auto mb-4" aria-hidden="true" />
+            <p className="text-white/70 font-medium">Nenhuma construtora cadastrada ainda.</p>
           </div>
         )}
       </div>
+
+      <Dialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
+        <DialogContent className="bg-card border border-white/10 text-white">
+          <DialogHeader>
+            <DialogTitle className="text-red-400">Excluir construtora?</DialogTitle>
+            <DialogDescription className="text-white/70">
+              {linkedToDelete > 0
+                ? `“${toDelete?.name}” tem ${linkedToDelete} ${linkedToDelete === 1 ? 'imóvel cadastrado' : 'imóveis cadastrados'}. Troque a construtora desses imóveis antes de excluir.`
+                : `“${toDelete?.name}” será removida. Esta ação não pode ser desfeita.`}
+            </DialogDescription>
+          </DialogHeader>
+          {deleteCompany.error && (
+            <p role="alert" className="text-sm text-red-300">
+              Não foi possível excluir. Tente de novo.
+            </p>
+          )}
+          <DialogFooter className="mt-4">
+            <DialogClose render={<Button variant="outline" className="border-white/10 bg-transparent text-white hover:bg-white/5" />}>
+              Cancelar
+            </DialogClose>
+            <Button
+              onClick={() => toDelete && deleteCompany.mutate({ id: toDelete.id })}
+              disabled={deleteCompany.isPending || linkedToDelete > 0}
+              className="bg-red-500 hover:bg-red-600 text-white"
+            >
+              {deleteCompany.isPending ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : null}
+              Excluir
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
