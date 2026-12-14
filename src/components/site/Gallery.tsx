@@ -84,6 +84,7 @@ export default function Gallery({ images, title, sold = false, soldRibbon = fals
           alt={`${title} - foto ${index + 1} de ${count}`}
           fill
           preload={index === 0}
+          loading={index === 0 ? "eager" : undefined}
           sizes="(max-width: 1024px) 100vw, 66vw"
           className={`object-cover ${sold ? 'grayscale' : ''}`}
         />

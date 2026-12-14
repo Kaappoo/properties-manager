@@ -13,9 +13,12 @@ function luminance(hex: string) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-/** Picks black-ish or white text, whichever reads better on `hex`. */
+/** Picks black-ish or white text, whichever has the higher contrast ratio on `hex`. */
 function readableOn(hex: string) {
-  return luminance(hex) > 0.4 ? '#111111' : '#ffffff';
+  const l = luminance(hex);
+  const onWhite = 1.05 / (l + 0.05);
+  const onDark = (l + 0.05) / (luminance('#111111') + 0.05);
+  return onDark >= onWhite ? '#111111' : '#ffffff';
 }
 
 /**

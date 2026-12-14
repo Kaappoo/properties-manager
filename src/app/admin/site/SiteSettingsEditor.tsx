@@ -81,11 +81,11 @@ function Field({
       </Label>
       {control}
       {error ? (
-        <p id={descId} className="text-xs text-red-300">
+        <p id={descId} className="text-xs text-red-800 dark:text-red-300">
           {error}
         </p>
       ) : hint ? (
-        <p id={descId} className="text-xs text-white/70">
+        <p id={descId} className="text-xs text-foreground/70">
           {hint}
         </p>
       ) : null}
@@ -107,19 +107,19 @@ function ToggleRow({
   return (
     <label className="flex items-center justify-between gap-4 py-2 cursor-pointer">
       <span>
-        <span className="block text-sm font-medium text-white">{label}</span>
-        {hint && <span className="block text-xs text-white/70">{hint}</span>}
+        <span className="block text-sm font-medium text-foreground">{label}</span>
+        {hint && <span className="block text-xs text-foreground/70">{hint}</span>}
       </span>
       <Switch checked={checked} onCheckedChange={onChange} />
     </label>
   );
 }
 
-const cardCls = 'border-white/5 bg-black/40';
+const cardCls = 'border-border bg-card';
 /** Below md the tabs wrap into a 3-column grid of buttons, so all six stay visible. */
 const tabCls =
-  'h-auto min-h-11 flex-col justify-center gap-1 rounded-lg border border-white/10 px-1 py-2 text-xs text-white/70 whitespace-normal text-center leading-tight data-[active]:border-primary/40 data-[active]:bg-primary/15 data-[active]:text-primary ' +
-  'md:h-11 md:flex-row md:gap-2 md:rounded-none md:border-0 md:px-3 md:py-0 md:text-sm md:whitespace-nowrap md:data-[active]:bg-transparent md:data-[active]:text-white';
+  'h-auto min-h-11 flex-col justify-center gap-1 rounded-lg border border-border px-1 py-2 text-xs text-foreground/70 whitespace-normal text-center leading-tight data-[active]:border-primary/40 data-[active]:bg-primary/15 data-[active]:text-primary-ink ' +
+  'md:h-11 md:flex-row md:gap-2 md:rounded-none md:border-0 md:px-3 md:py-0 md:text-sm md:whitespace-nowrap md:data-[active]:bg-transparent md:data-[active]:text-foreground';
 
 type TabId = 'empresa' | 'aparencia' | 'inicio' | 'imoveis' | 'whatsapp' | 'seo';
 const TAB_IDS: TabId[] = ['empresa', 'aparencia', 'inicio', 'imoveis', 'whatsapp', 'seo'];
@@ -222,14 +222,14 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
     <div className="px-4 py-6 md:p-8 pb-32 max-w-5xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 mb-6 md:mb-8">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-white">Configurar site</h1>
-          <p className="text-white/70 text-sm mt-1">Tudo o que aparece no site da empresa. As mudanças entram no ar ao salvar.</p>
+          <h1 className="text-2xl md:text-3xl font-bold text-foreground">Configurar site</h1>
+          <p className="text-foreground/70 text-sm mt-1">Tudo o que aparece no site da empresa. As mudanças entram no ar ao salvar.</p>
         </div>
         <a
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex h-11 md:h-auto items-center gap-2 text-sm text-primary hover:underline self-start sm:self-auto"
+          className="inline-flex h-11 md:h-auto items-center gap-2 text-sm text-primary-ink hover:underline self-start sm:self-auto"
         >
           <ExternalLink className="w-4 h-4" aria-hidden="true" /> Abrir o site
         </a>
@@ -325,7 +325,7 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
                       key={id}
                       type="button"
                       onClick={() => update('theme', { preset: id })}
-                      className={`rounded-xl border p-2 text-left transition-all ${active ? 'border-primary ring-2 ring-primary/40' : 'border-white/10 hover:border-white/30'}`}
+                      className={`rounded-xl border p-2 text-left transition-all ${active ? 'border-primary ring-2 ring-primary/40' : 'border-border hover:border-foreground/30'}`}
                     >
                       <div className="rounded-lg overflow-hidden border border-black/10" style={{ background: p.background }}>
                         <div className="h-3" style={{ background: p.card }} />
@@ -335,8 +335,8 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
                           <div className="h-4 w-1/2 rounded mt-2" style={{ background: p.primary }} />
                         </div>
                       </div>
-                      <span className="mt-2 flex items-center gap-1 text-xs font-medium text-white">
-                        {active && <Check className="w-3 h-3 text-primary" />} {p.label}
+                      <span className="mt-2 flex items-center gap-1 text-xs font-medium text-foreground">
+                        {active && <Check className="w-3 h-3 text-primary-ink" />} {p.label}
                       </span>
                     </button>
                   );
@@ -349,7 +349,7 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
                     aria-label="Cor principal"
                     value={s.theme.primaryColor || THEME_PRESETS[s.theme.preset].primary}
                     onChange={(e) => update('theme', { primaryColor: e.target.value })}
-                    className="h-10 w-14 rounded-md border border-white/10 bg-transparent cursor-pointer"
+                    className="h-10 w-14 rounded-md border border-border bg-transparent cursor-pointer"
                   />
                   <Input aria-label="Código da cor principal (hex)" className="max-w-[140px]" value={s.theme.primaryColor} onChange={(e) => update('theme', { primaryColor: e.target.value })} placeholder={THEME_PRESETS[s.theme.preset].primary} />
                   {s.theme.primaryColor && (
@@ -373,15 +373,15 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
                       key={id}
                       type="button"
                       onClick={() => update('theme', { font: id })}
-                      className={`rounded-xl border p-4 text-left ${s.theme.font === id ? 'border-primary ring-2 ring-primary/40' : 'border-white/10 hover:border-white/30'}`}
+                      className={`rounded-xl border p-4 text-left ${s.theme.font === id ? 'border-primary ring-2 ring-primary/40' : 'border-border hover:border-foreground/30'}`}
                     >
                       <span
-                        className="block text-xl text-white"
+                        className="block text-xl text-foreground"
                         style={{ fontFamily: id === 'elegante' ? 'var(--font-playfair)' : id === 'classica' ? 'var(--font-lora)' : 'var(--font-outfit)' }}
                       >
                         {FONT_OPTIONS[id].label}
                       </span>
-                      <span className="text-xs text-white/70">{FONT_OPTIONS[id].description}</span>
+                      <span className="text-xs text-foreground/70">{FONT_OPTIONS[id].description}</span>
                     </button>
                   ))}
                 </div>
@@ -393,7 +393,7 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
                       key={id}
                       type="button"
                       onClick={() => update('theme', { radius: id })}
-                      className={`px-4 py-2 border text-sm text-white ${s.theme.radius === id ? 'border-primary ring-2 ring-primary/40' : 'border-white/10 hover:border-white/30'}`}
+                      className={`px-4 py-2 border text-sm text-foreground ${s.theme.radius === id ? 'border-primary ring-2 ring-primary/40' : 'border-border hover:border-foreground/30'}`}
                       style={{ borderRadius: RADIUS_OPTIONS[id].value }}
                     >
                       {RADIUS_OPTIONS[id].label}
@@ -407,7 +407,7 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
 
         {/* PÁGINA INICIAL */}
         <TabsPanel value="inicio" className="space-y-4">
-          <p className="text-sm text-white/70">
+          <p className="text-sm text-foreground/70">
             Ligue ou desligue as seções e use as setas para mudar a ordem em que aparecem na página inicial.
           </p>
           {s.sections.map((sec, i) => (
@@ -415,10 +415,10 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
               <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="flex flex-col">
-                    <button type="button" onClick={() => moveSection(i, -1)} disabled={i === 0} className="flex h-11 w-11 md:h-7 md:w-7 items-center justify-center rounded text-white/70 hover:text-white disabled:opacity-30" aria-label={`Subir seção ${SECTION_TYPES[sec.type].label}`}>
+                    <button type="button" onClick={() => moveSection(i, -1)} disabled={i === 0} className="flex h-11 w-11 md:h-7 md:w-7 items-center justify-center rounded text-foreground/70 hover:text-foreground disabled:opacity-30" aria-label={`Subir seção ${SECTION_TYPES[sec.type].label}`}>
                       <ArrowUp className="w-4 h-4" />
                     </button>
-                    <button type="button" onClick={() => moveSection(i, 1)} disabled={i === s.sections.length - 1} className="flex h-11 w-11 md:h-7 md:w-7 items-center justify-center rounded text-white/70 hover:text-white disabled:opacity-30" aria-label={`Descer seção ${SECTION_TYPES[sec.type].label}`}>
+                    <button type="button" onClick={() => moveSection(i, 1)} disabled={i === s.sections.length - 1} className="flex h-11 w-11 md:h-7 md:w-7 items-center justify-center rounded text-foreground/70 hover:text-foreground disabled:opacity-30" aria-label={`Descer seção ${SECTION_TYPES[sec.type].label}`}>
                       <ArrowDown className="w-4 h-4" />
                     </button>
                   </div>
@@ -487,10 +487,10 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
                             aria-label={`Remover depoimento ${ti + 1}`}
                             onClick={() => setS((prev) => ({ ...prev, testimonials: prev.testimonials.filter((x) => x.id !== t.id) }))}
                           >
-                            <Trash2 className="w-4 h-4 text-red-400" />
+                            <Trash2 className="w-4 h-4 text-red-800 dark:text-red-400" />
                           </Button>
                           {(err(`testimonials.${ti}.name`) || err(`testimonials.${ti}.text`)) && (
-                            <p className="text-xs text-red-400 md:col-span-3">Preencha nome e depoimento.</p>
+                            <p className="text-xs text-red-800 dark:text-red-400 md:col-span-3">Preencha nome e depoimento.</p>
                           )}
                         </div>
                       ))}
@@ -517,7 +517,7 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
               <CardTitle>Informações dos imóveis</CardTitle>
               <CardDescription>Escolha o que o visitante vê nos cartões e na página de cada imóvel.</CardDescription>
             </CardHeader>
-            <CardContent className="divide-y divide-white/5">
+            <CardContent className="divide-y divide-border">
               <ToggleRow label="Preço" hint="Desligado: aparece “Consulte”." checked={s.listing.showPrice} onChange={(v) => update('listing', { showPrice: v })} />
               <ToggleRow label="Área (m²)" checked={s.listing.showArea} onChange={(v) => update('listing', { showArea: v })} />
               <ToggleRow label="Quartos" checked={s.listing.showBedrooms} onChange={(v) => update('listing', { showBedrooms: v })} />
@@ -533,7 +533,7 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
             <CardHeader>
               <CardTitle>Menu do site</CardTitle>
             </CardHeader>
-            <CardContent className="divide-y divide-white/5">
+            <CardContent className="divide-y divide-border">
               <ToggleRow label="Link “Comprar”" checked={s.navigation.showSale} onChange={(v) => update('navigation', { showSale: v })} />
               <ToggleRow label="Link “Alugar”" checked={s.navigation.showRent} onChange={(v) => update('navigation', { showRent: v })} />
               <ToggleRow label="Link “Sobre”" checked={s.navigation.showAbout} onChange={(v) => update('navigation', { showAbout: v })} />
@@ -553,7 +553,7 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
             </CardHeader>
             <CardContent className="space-y-3">
               {s.whatsapp.contacts.length === 0 && (
-                <p role="status" className="rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-200">
+                <p role="status" className="rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-800 dark:text-amber-200">
                   Nenhum contato cadastrado: os botões de WhatsApp não vão aparecer no site. Toque em “Adicionar contato”.
                 </p>
               )}
@@ -561,7 +561,7 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
                 const setContact = (patch: Partial<typeof c>) =>
                   update('whatsapp', { contacts: s.whatsapp.contacts.map((x) => (x.id === c.id ? { ...x, ...patch } : x)) });
                 return (
-                  <div key={c.id} className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] gap-2 items-start rounded-xl border border-white/5 p-3">
+                  <div key={c.id} className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] gap-2 items-start rounded-xl border border-border p-3">
                     <Field label="Nome" error={err(`whatsapp.contacts.${ci}.name`)}>
                       <Input value={c.name} onChange={(e) => setContact({ name: e.target.value })} placeholder="Ex: Maria" />
                     </Field>
@@ -579,7 +579,7 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
                       aria-label={`Remover contato ${c.name || ci + 1}`}
                       onClick={() => update('whatsapp', { contacts: s.whatsapp.contacts.filter((x) => x.id !== c.id) })}
                     >
-                      <Trash2 className="w-4 h-4 text-red-400" />
+                      <Trash2 className="w-4 h-4 text-red-800 dark:text-red-400" />
                     </Button>
                   </div>
                 );
@@ -631,7 +631,7 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
               <Field label="Imagem de compartilhamento" hint="Aparece quando o link do site é enviado no WhatsApp e redes sociais (ideal 1200×630).">
                 <SingleImageUpload value={s.seo.ogImageUrl} onChange={(url) => update('seo', { ogImageUrl: url })} />
               </Field>
-              <div className="rounded-xl border border-white/10 bg-white p-4 max-w-xl">
+              <div className="rounded-xl border border-border bg-white p-4 max-w-xl">
                 <p className="text-xs text-[#202124]">Prévia do resultado no Google</p>
                 <p className="text-lg text-[#1a0dab] leading-tight truncate">{s.seo.title || s.company.name}</p>
                 <p className="text-sm text-[#4d5156] line-clamp-2">{s.seo.description || s.company.tagline}</p>
@@ -667,18 +667,18 @@ export default function SiteSettingsEditor({ initial }: { initial: SiteSettings 
       </Tabs>
 
       {/* Sticky save bar */}
-      <div className="fixed bottom-0 right-0 left-0 md:left-64 z-30 border-t border-white/10 bg-background/95 backdrop-blur px-4 md:px-6 py-3 flex items-center justify-end gap-3">
+      <div className="fixed bottom-0 right-0 left-0 md:left-64 z-30 border-t border-border bg-background/95 backdrop-blur px-4 md:px-6 py-3 flex items-center justify-end gap-3">
         <div className="mr-auto min-w-0 text-sm" aria-live="polite">
           {formError ? (
-            <p role="alert" className="flex items-start gap-1.5 text-red-300">
+            <p role="alert" className="flex items-start gap-1.5 text-red-800 dark:text-red-300">
               <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" /> {formError}
             </p>
           ) : saved ? (
-            <p className="flex items-center gap-1.5 text-emerald-300">
+            <p className="flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300">
               <Check className="w-4 h-4 shrink-0" aria-hidden="true" /> Salvo! O site já foi atualizado.
             </p>
           ) : dirty ? (
-            <p className="text-white/70">Alterações não salvas</p>
+            <p className="text-foreground/70">Alterações não salvas</p>
           ) : null}
         </div>
         <Button onClick={handleSave} disabled={save.isPending} size="lg" className="px-6 shrink-0">

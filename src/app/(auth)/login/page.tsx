@@ -19,7 +19,7 @@ export default function LoginPage() {
 
   const registered = searchParams.get('registered') === 'true';
   const tenant = useTenant();
-  const brandName = tenant?.name || 'Lumina';
+  const brandName = tenant?.name || 'Painel';
   const brandLogo = tenant?.logoShort || brandName.charAt(0);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -55,30 +55,37 @@ export default function LoginPage() {
   return (
     <main className="min-h-dvh flex items-center justify-center bg-background px-4 py-8 sm:p-6">
       <div className="w-full max-w-md">
-        <Card className="border-white/5 bg-black/40">
+        <Card className="border-border bg-card">
           <CardHeader>
-            <CardTitle className="flex items-center gap-3 text-2xl font-bold text-white">
-              <span
-                aria-hidden="true"
-                className="flex h-9 min-w-9 shrink-0 items-center justify-center rounded-lg bg-primary px-1.5 text-sm font-bold text-primary-foreground"
-              >
-                {brandLogo}
-              </span>
-              <span>{brandName}</span>
+            <CardTitle className="flex items-center gap-3 text-2xl font-bold font-heading text-foreground">
+              {tenant?.logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- the agency's logo, any host
+                <img src={tenant.logoUrl} alt={brandName} className="h-10 w-auto max-w-[14rem] object-contain" />
+              ) : (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="flex h-9 min-w-9 shrink-0 items-center justify-center rounded-[var(--radius)] bg-primary px-1.5 text-sm font-bold text-primary-foreground"
+                  >
+                    {brandLogo}
+                  </span>
+                  <span>{brandName}</span>
+                </>
+              )}
             </CardTitle>
-            <CardDescription className="text-white/70">Entre para acessar o painel de imóveis.</CardDescription>
+            <CardDescription className="text-foreground/70">Entre para acessar o painel de imóveis.</CardDescription>
           </CardHeader>
 
           <CardContent>
             {registered && (
-              <div role="status" className="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-300 text-sm flex items-center gap-3">
+              <div role="status" className="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-800 dark:text-emerald-300 text-sm flex items-center gap-3">
                 <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
                 Conta criada com sucesso! Faça login agora.
               </div>
             )}
 
             {error && (
-              <div role="alert" className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-300 text-sm flex items-center gap-3">
+              <div role="alert" className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-800 dark:text-red-300 text-sm flex items-center gap-3">
                 <AlertCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
                 {error}
               </div>
@@ -88,7 +95,7 @@ export default function LoginPage() {
               <div className="space-y-2">
                 <Label htmlFor="email">E-mail</Label>
                 <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/60 z-10 pointer-events-none" aria-hidden="true" />
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/60 z-10 pointer-events-none" aria-hidden="true" />
                   <Input
                     id="email"
                     name="email"
@@ -106,7 +113,7 @@ export default function LoginPage() {
               <div className="space-y-2">
                 <Label htmlFor="password">Senha</Label>
                 <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/60 z-10 pointer-events-none" aria-hidden="true" />
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/60 z-10 pointer-events-none" aria-hidden="true" />
                   <Input
                     id="password"
                     name="password"
@@ -133,9 +140,9 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            <div className="mt-8 text-center text-sm text-white/70">
+            <div className="mt-8 text-center text-sm text-foreground/70">
               Ainda não tem acesso?{' '}
-              <Link href="/register" className="inline-flex min-h-11 md:min-h-0 items-center text-primary underline-offset-4 hover:underline font-medium">
+              <Link href="/register" className="inline-flex min-h-11 md:min-h-0 items-center text-primary-ink underline-offset-4 hover:underline font-medium">
                 Solicitar registro
               </Link>
             </div>

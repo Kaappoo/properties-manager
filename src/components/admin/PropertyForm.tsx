@@ -174,7 +174,7 @@ export default function PropertyForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
-      <Card className="border-white/5 bg-black/40 backdrop-blur-xl">
+      <Card className="border-border bg-card backdrop-blur-xl">
         <CardHeader>
           <CardTitle className="text-xl font-medium">Fotos</CardTitle>
           <CardDescription>Fotos boas fazem toda a diferença no site e nos anúncios.</CardDescription>
@@ -188,7 +188,7 @@ export default function PropertyForm({
         </CardContent>
       </Card>
 
-      <Card className="border-white/5 bg-black/40 backdrop-blur-xl">
+      <Card className="border-border bg-card backdrop-blur-xl">
         <CardHeader>
           <CardTitle className="text-xl font-medium">Informações Básicas</CardTitle>
           <CardDescription>Insira os detalhes principais do imóvel.</CardDescription>
@@ -246,7 +246,7 @@ export default function PropertyForm({
                     size="icon"
                     aria-label="Remover construtora"
                     onClick={() => set({ companyId: '' })}
-                    className="shrink-0 border-white/5 bg-black/40 hover:bg-white/10"
+                    className="shrink-0 border-border bg-card hover:bg-foreground/10"
                   >
                     <X className="w-4 h-4" />
                   </Button>
@@ -294,7 +294,7 @@ export default function PropertyForm({
                 aria-describedby="price-preview"
                 placeholder="Ex: 890000"
               />
-              <p id="price-preview" className="text-sm text-white/70 tabular-nums min-h-5" aria-live="polite">
+              <p id="price-preview" className="text-sm text-foreground/70 tabular-nums min-h-5" aria-live="polite">
                 {pricePreview ?? '\u00a0'}
               </p>
             </div>
@@ -323,7 +323,7 @@ export default function PropertyForm({
               <Label htmlFor="city">Cidade</Label>
               <Input id="city" value={formData.city} onChange={(e) => set({ city: e.target.value })} placeholder="Ex: São Paulo" />
             </div>
-            <p className="md:col-span-2 -mt-3 text-xs text-white/70">
+            <p className="md:col-span-2 -mt-3 text-xs text-foreground/70">
               Bairro e cidade aparecem nos filtros do site e ajudam o Google a mostrar o imóvel para quem busca na região. Escreva
               sempre do mesmo jeito (ex: &quot;São Paulo&quot;).
             </p>
@@ -331,7 +331,7 @@ export default function PropertyForm({
         </CardContent>
       </Card>
 
-      <Card className="border-white/5 bg-black/40 backdrop-blur-xl">
+      <Card className="border-border bg-card backdrop-blur-xl">
         <CardHeader>
           <CardTitle className="text-xl font-medium">Características</CardTitle>
           <CardDescription>Detalhes técnicos do imóvel.</CardDescription>
@@ -375,7 +375,7 @@ export default function PropertyForm({
                 aria-describedby="condo-preview"
                 placeholder="Ex: 1500"
               />
-              <p id="condo-preview" className="text-sm text-white/70 tabular-nums min-h-5" aria-live="polite">
+              <p id="condo-preview" className="text-sm text-foreground/70 tabular-nums min-h-5" aria-live="polite">
                 {condoPreview ?? '\u00a0'}
               </p>
             </div>
@@ -383,7 +383,7 @@ export default function PropertyForm({
         </CardContent>
       </Card>
 
-      <Card className="border-white/5 bg-black/40 backdrop-blur-xl">
+      <Card className="border-border bg-card backdrop-blur-xl">
         <CardHeader>
           <CardTitle className="text-xl font-medium">Detalhes Adicionais</CardTitle>
           <CardDescription>Descrição e destaques do imóvel.</CardDescription>
@@ -419,7 +419,7 @@ export default function PropertyForm({
                 className="flex-1"
               />
               <Button type="button" variant="secondary" size="icon" onClick={addHighlight} aria-label="Adicionar destaque">
-                <Plus className="w-5 h-5 text-primary" aria-hidden="true" />
+                <Plus className="w-5 h-5 text-primary-ink" aria-hidden="true" />
               </Button>
             </div>
 
@@ -427,26 +427,26 @@ export default function PropertyForm({
               {formData.highlights.map((highlight, index) => (
                 <span
                   key={index}
-                  className="inline-flex items-center gap-1 bg-primary/10 border border-primary/20 text-primary pl-3 pr-1 py-0.5 rounded-full text-sm"
+                  className="inline-flex items-center gap-1 bg-primary/10 border border-primary/20 text-primary-ink pl-3 pr-1 py-0.5 rounded-full text-sm"
                 >
                   {highlight}
                   <button
                     type="button"
                     aria-label={`Remover destaque: ${highlight}`}
                     onClick={() => set({ highlights: formData.highlights.filter((_, i) => i !== index) })}
-                    className="flex h-10 w-10 md:h-7 md:w-7 items-center justify-center rounded-full hover:bg-white/10 hover:text-white transition-colors"
+                    className="flex h-10 w-10 md:h-7 md:w-7 items-center justify-center rounded-full hover:bg-foreground/10 hover:text-foreground transition-colors"
                   >
                     <X className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </span>
               ))}
-              {formData.highlights.length === 0 && <p className="text-sm text-white/70">Nenhum destaque adicionado ainda.</p>}
+              {formData.highlights.length === 0 && <p className="text-sm text-foreground/70">Nenhum destaque adicionado ainda.</p>}
             </div>
           </div>
         </CardContent>
       </Card>
 
-      <Card className="border-white/5 bg-black/40 backdrop-blur-xl">
+      <Card className="border-border bg-card backdrop-blur-xl">
         <CardHeader>
           <CardTitle className="text-xl font-medium">No Site</CardTitle>
           <CardDescription>Como este imóvel aparece no site da empresa.</CardDescription>
@@ -454,10 +454,10 @@ export default function PropertyForm({
         <CardContent className="space-y-5">
           <label className="flex items-start justify-between gap-4 cursor-pointer">
             <span className="flex gap-3">
-              <Globe className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+              <Globe className="w-5 h-5 text-primary-ink mt-0.5 shrink-0" />
               <span>
-                <span className="block text-sm font-medium text-white">Mostrar no site</span>
-                <span className="block text-xs text-white/70">
+                <span className="block text-sm font-medium text-foreground">Mostrar no site</span>
+                <span className="block text-xs text-foreground/70">
                   Desligado: o imóvel não aparece nas listagens, mas links enviados a clientes continuam funcionando.
                 </span>
               </span>
@@ -466,10 +466,10 @@ export default function PropertyForm({
           </label>
           <label className="flex items-start justify-between gap-4 cursor-pointer">
             <span className="flex gap-3">
-              <Star className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+              <Star className="w-5 h-5 text-primary-ink mt-0.5 shrink-0" />
               <span>
-                <span className="block text-sm font-medium text-white">Destaque</span>
-                <span className="block text-xs text-white/70">Aparece na seção &quot;Imóveis em destaque&quot; da página inicial.</span>
+                <span className="block text-sm font-medium text-foreground">Destaque</span>
+                <span className="block text-xs text-foreground/70">Aparece na seção &quot;Imóveis em destaque&quot; da página inicial.</span>
               </span>
             </span>
             <Switch checked={formData.featured} onCheckedChange={(v) => set({ featured: v })} />
@@ -479,7 +479,7 @@ export default function PropertyForm({
 
       <div className="pt-2 space-y-4">
         {error && (
-          <div role="alert" className="flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
+          <div role="alert" className="flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-800 dark:text-red-300">
             <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
             <p>{error}</p>
           </div>
@@ -488,7 +488,7 @@ export default function PropertyForm({
           type="submit"
           size="lg"
           disabled={isPending}
-          className="w-full shadow-[0_0_20px_rgba(246,199,35,0.3)] hover:shadow-[0_0_30px_rgba(246,199,35,0.5)]"
+          className="w-full"
         >
           {isPending ? (
             <>

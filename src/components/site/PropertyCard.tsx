@@ -40,6 +40,7 @@ export default function PropertyCard({
             alt={p.title}
             fill
             preload={priority}
+            loading={priority ? "eager" : undefined}
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className={`object-cover transition-transform duration-500 group-hover:scale-105 ${p.isSold ? 'grayscale' : ''}`}
           />

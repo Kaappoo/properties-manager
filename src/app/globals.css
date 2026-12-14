@@ -164,6 +164,18 @@
   }
 }
 
+/* Back-office and login wear the agency's theme too (variables come from lib/site/brand.ts). */
+@layer base {
+  .brand-admin :is(h1, h2) {
+    font-family: var(--site-heading, var(--font-outfit)), sans-serif;
+    text-wrap: balance;
+  }
+  .brand-admin ::selection {
+    background-color: color-mix(in srgb, var(--primary) 25%, transparent);
+    color: inherit;
+  }
+}
+
 /* Public website theme. Colour tokens are set inline from the back-office settings. */
 @layer base {
   .site-theme {

@@ -40,7 +40,7 @@ export default function ShareButton({ url, title }: ShareButtonProps) {
         variant="outline"
         size="lg"
         onClick={handleShare}
-        className={`w-full ${status === 'copied' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20' : 'border-white/10 bg-white/5 text-white hover:bg-white/10'}`}
+        className={`w-full ${status === 'copied' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/20' : 'border-border bg-foreground/5 text-foreground hover:bg-foreground/10'}`}
       >
         {status === 'copied' ? (
           <>
@@ -58,7 +58,7 @@ export default function ShareButton({ url, title }: ShareButtonProps) {
         {status === 'copied' ? 'Link copiado para a área de transferência.' : ''}
       </p>
       {status === 'error' && (
-        <p role="alert" className="mt-2 text-xs text-white/70 break-all">
+        <p role="alert" className="mt-2 text-xs text-foreground/70 break-all">
           Não foi possível copiar. Copie o link: {url}
         </p>
       )}

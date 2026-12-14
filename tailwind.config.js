@@ -6,6 +6,8 @@ const v = (name) => `color-mix(in oklab, var(${name}) calc(<alpha-value> * 100%)
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  // `dark:` follows the agency's theme (data-mode set by the site and back-office layouts), not the OS.
+  darkMode: ['variant', '&:is(:root:has([data-mode="dark"]) *)'],
   content: [
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
@@ -21,6 +23,7 @@ module.exports = {
           DEFAULT: v('--primary'),
           dark: 'oklch(0.78 0.14 81.05)',
           foreground: v('--primary-foreground'),
+          ink: v('--primary-ink'),
         },
         card: {
           DEFAULT: v('--card'),

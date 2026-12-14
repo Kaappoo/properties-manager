@@ -78,8 +78,8 @@ export default function ConstrutorasPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 md:mb-10">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-white mb-1 md:mb-2 tracking-tight">Construtoras parceiras</h1>
-          <p className="text-white/70 text-sm">Gerencie as empresas responsáveis pelos empreendimentos.</p>
+          <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-1 md:mb-2 tracking-tight">Construtoras parceiras</h1>
+          <p className="text-foreground/70 text-sm">Gerencie as empresas responsáveis pelos empreendimentos.</p>
         </div>
         
         <Dialog open={open} onOpenChange={setOpen}>
@@ -87,7 +87,7 @@ export default function ConstrutorasPage() {
             <Plus className="w-5 h-5" aria-hidden="true" />
             Nova construtora
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[525px] bg-neutral-900 border-white/5">
+          <DialogContent className="sm:max-w-[525px] bg-neutral-900 border-border">
             <form onSubmit={handleSubmit}>
               <DialogHeader>
                 <DialogTitle>Cadastrar construtora</DialogTitle>
@@ -152,17 +152,17 @@ export default function ConstrutorasPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {isLoading ? (
           <div className="col-span-full py-20 flex justify-center">
-            <Loader2 className="w-10 h-10 text-primary animate-spin" />
+            <Loader2 className="w-10 h-10 text-primary-ink animate-spin" />
           </div>
         ) : companies.length > 0 ? (
           companies.map((company) => (
-            <Card key={company.id} className="bg-white/[0.02] border-white/5 hover:bg-white/[0.04] transition-colors relative">
+            <Card key={company.id} className="bg-foreground/[0.02] border-border hover:bg-foreground/[0.04] transition-colors relative">
               <CardHeader className="flex flex-row items-start justify-between pb-2">
-                <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-center overflow-hidden">
+                <div className="w-16 h-16 rounded-2xl bg-foreground/5 border border-border flex items-center justify-center overflow-hidden">
                   {company.logo ? (
                     <Image src={company.logo} alt={company.name} width={64} height={64} className="w-full h-full object-contain p-2" />
                   ) : (
-                    <Building className="w-8 h-8 text-white/40" aria-hidden="true" />
+                    <Building className="w-8 h-8 text-foreground/40" aria-hidden="true" />
                   )}
                 </div>
                 <Button
@@ -170,69 +170,69 @@ export default function ConstrutorasPage() {
                   size="icon"
                   aria-label={`Excluir construtora ${company.name}`}
                   title="Excluir construtora"
-                  className="-mr-2 -mt-2 text-white/60 hover:bg-red-500/10 hover:text-red-400"
+                  className="-mr-2 -mt-2 text-foreground/60 hover:bg-red-500/10 hover:text-red-800 dark:hover:text-red-400"
                   onClick={() => setToDelete({ id: company.id, name: company.name })}
                 >
                   <Trash2 className="w-4 h-4" aria-hidden="true" />
                 </Button>
               </CardHeader>
               <CardContent className="space-y-1">
-                <h3 className="text-xl font-bold text-white tracking-tight">{company.name}</h3>
+                <h3 className="text-xl font-bold text-foreground tracking-tight">{company.name}</h3>
                 {company.website && (
                   <a 
                     href={company.website} 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="text-primary text-xs font-medium flex items-center gap-1 hover:underline pb-2"
+                    className="text-primary-ink text-xs font-medium flex items-center gap-1 hover:underline pb-2"
                   >
                     <Globe className="w-3 h-3" aria-hidden="true" />
                     Site da construtora
                     <ExternalLink className="w-3 h-3" aria-hidden="true" />
                   </a>
                 )}
-                <p className="text-sm text-white/70 line-clamp-2 min-h-[2.5rem]">
+                <p className="text-sm text-foreground/70 line-clamp-2 min-h-[2.5rem]">
                   {company.description || 'Nenhuma descrição fornecida.'}
                 </p>
               </CardContent>
-              <CardFooter className="pt-4 border-t border-white/5 flex items-center justify-between">
-                <span className="text-xs text-white/70 font-semibold">Imóveis ativos</span>
-                <span className="text-sm font-bold text-white tabular-nums">
+              <CardFooter className="pt-4 border-t border-border flex items-center justify-between">
+                <span className="text-xs text-foreground/70 font-semibold">Imóveis ativos</span>
+                <span className="text-sm font-bold text-foreground tabular-nums">
                   {properties ? activeByCompany.get(company.name) ?? 0 : '…'}
                 </span>
               </CardFooter>
             </Card>
           ))
         ) : (
-          <div className="col-span-full py-20 text-center bg-white/[0.02] border border-dashed border-white/10 rounded-3xl">
-            <Building className="w-12 h-12 text-white/30 mx-auto mb-4" aria-hidden="true" />
-            <p className="text-white/70 font-medium">Nenhuma construtora cadastrada ainda.</p>
+          <div className="col-span-full py-20 text-center bg-foreground/[0.02] border border-dashed border-border rounded-3xl">
+            <Building className="w-12 h-12 text-foreground/30 mx-auto mb-4" aria-hidden="true" />
+            <p className="text-foreground/70 font-medium">Nenhuma construtora cadastrada ainda.</p>
           </div>
         )}
       </div>
 
       <Dialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
-        <DialogContent className="bg-card border border-white/10 text-white">
+        <DialogContent className="bg-card border border-border text-foreground">
           <DialogHeader>
-            <DialogTitle className="text-red-400">Excluir construtora?</DialogTitle>
-            <DialogDescription className="text-white/70">
+            <DialogTitle className="text-red-800 dark:text-red-400">Excluir construtora?</DialogTitle>
+            <DialogDescription className="text-foreground/70">
               {linkedToDelete > 0
                 ? `“${toDelete?.name}” tem ${linkedToDelete} ${linkedToDelete === 1 ? 'imóvel cadastrado' : 'imóveis cadastrados'}. Troque a construtora desses imóveis antes de excluir.`
                 : `“${toDelete?.name}” será removida. Esta ação não pode ser desfeita.`}
             </DialogDescription>
           </DialogHeader>
           {deleteCompany.error && (
-            <p role="alert" className="text-sm text-red-300">
+            <p role="alert" className="text-sm text-red-800 dark:text-red-300">
               Não foi possível excluir. Tente de novo.
             </p>
           )}
           <DialogFooter className="mt-4">
-            <DialogClose render={<Button variant="outline" className="border-white/10 bg-transparent text-white hover:bg-white/5" />}>
+            <DialogClose render={<Button variant="outline" className="border-border bg-transparent text-foreground hover:bg-foreground/5" />}>
               Cancelar
             </DialogClose>
             <Button
               onClick={() => toDelete && deleteCompany.mutate({ id: toDelete.id })}
               disabled={deleteCompany.isPending || linkedToDelete > 0}
-              className="bg-red-500 hover:bg-red-600 text-white"
+              className="bg-red-500 hover:bg-red-600 text-foreground"
             >
               {deleteCompany.isPending ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : null}
               Excluir

@@ -65,14 +65,14 @@ const chipBase = 'inline-flex items-center rounded-full border px-2 py-0.5 text-
 
 /** Sold / deactivated wins over condition: it is what the realtor needs to see first. */
 function StatusChip({ p }: { p: ListItem }) {
-  if (p.soldAt) return <span className={`${chipBase} border-red-500/30 bg-red-500/15 text-red-300`}>Vendido</span>;
-  if (p.deactivatedAt) return <span className={`${chipBase} border-orange-500/30 bg-orange-500/15 text-orange-300`}>Desativado</span>;
+  if (p.soldAt) return <span className={`${chipBase} border-red-500/30 bg-red-500/15 text-red-800 dark:text-red-300`}>Vendido</span>;
+  if (p.deactivatedAt) return <span className={`${chipBase} border-orange-500/30 bg-orange-500/15 text-orange-800 dark:text-orange-300`}>Desativado</span>;
   const cls =
     p.condition === 'Novo'
-      ? 'bg-primary/15 text-primary border-primary/30'
+      ? 'bg-primary/15 text-primary-ink border-primary/30'
       : p.condition === 'Na planta'
-        ? 'bg-amber-400/10 text-amber-300 border-amber-400/25'
-        : 'bg-emerald-400/10 text-emerald-300 border-emerald-400/25';
+        ? 'bg-amber-400/10 text-amber-800 dark:text-amber-300 border-amber-400/25'
+        : 'bg-emerald-400/10 text-emerald-800 dark:text-emerald-300 border-emerald-400/25';
   return <span className={`${chipBase} ${cls}`}>{p.condition}</span>;
 }
 
@@ -80,8 +80,8 @@ function SiteFlags({ p }: { p: ListItem }) {
   if (!p.featured && p.showOnSite !== false) return null;
   return (
     <>
-      {p.featured && <span className={`${chipBase} border-primary/25 bg-primary/10 text-primary`}>Destaque no site</span>}
-      {p.showOnSite === false && <span className={`${chipBase} border-white/15 bg-white/5 text-white/70`}>Oculto no site</span>}
+      {p.featured && <span className={`${chipBase} border-primary/25 bg-primary/10 text-primary-ink`}>Destaque no site</span>}
+      {p.showOnSite === false && <span className={`${chipBase} border-foreground/15 bg-foreground/5 text-foreground/70`}>Oculto no site</span>}
     </>
   );
 }
@@ -89,14 +89,14 @@ function SiteFlags({ p }: { p: ListItem }) {
 function Thumb({ p, size }: { p: ListItem; size: number }) {
   return (
     <div
-      className="rounded-lg overflow-hidden shrink-0 border border-white/10 relative bg-white/5"
+      className="rounded-lg overflow-hidden shrink-0 border border-border relative bg-foreground/5"
       style={{ width: size, height: size }}
     >
       {p.image ? (
         <Image src={p.image} alt="" width={size} height={size} className="w-full h-full object-cover" />
       ) : (
         <div className="w-full h-full flex items-center justify-center">
-          <Building className="w-5 h-5 text-white/30" aria-hidden="true" />
+          <Building className="w-5 h-5 text-foreground/30" aria-hidden="true" />
         </div>
       )}
     </div>
@@ -137,15 +137,15 @@ export default function Home() {
   const countLabel = `${count} ${count === 1 ? 'imóvel' : 'imóveis'}${statusFilter !== 'Todos' ? ` ${statusFilter.toLowerCase().replace(/s$/, count === 1 ? '' : 's')}` : ''}`;
 
   const segmentCls = (active: boolean) =>
-    `h-8 text-xs px-3 rounded-md ${active ? 'bg-primary/20 text-primary hover:bg-primary/30' : 'text-white/70 hover:text-white'}`;
+    `h-8 text-xs px-3 rounded-md ${active ? 'bg-primary/20 text-primary-ink hover:bg-primary/30' : 'text-foreground/70 hover:text-foreground'}`;
 
   return (
     <div className="px-4 py-6 md:p-8 pb-20">
       {/* Header */}
       <div className="flex items-end justify-between gap-4 mb-5 md:mb-8">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tight">Imóveis</h1>
-          <p className="text-sm text-white/70 mt-1" aria-live="polite">
+          <h1 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight">Imóveis</h1>
+          <p className="text-sm text-foreground/70 mt-1" aria-live="polite">
             {loading ? 'Carregando…' : countLabel}
           </p>
         </div>
@@ -159,12 +159,12 @@ export default function Home() {
         <NoWhatsappBanner />
       </div>
 
-      <Card className="border-white/5 bg-white/[0.02] overflow-hidden">
+      <Card className="border-border bg-foreground/[0.02] overflow-hidden">
         <CardHeader className="p-0">
           {/* Filters */}
-          <div className="p-4 md:p-6 border-b border-white/5 flex flex-col xl:flex-row xl:items-center justify-between gap-3 md:gap-4">
+          <div className="p-4 md:p-6 border-b border-border flex flex-col xl:flex-row xl:items-center justify-between gap-3 md:gap-4">
             <div className="relative flex-1 xl:max-w-md">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/60 z-10 pointer-events-none" aria-hidden="true" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/60 z-10 pointer-events-none" aria-hidden="true" />
               <Input
                 type="search"
                 aria-label="Pesquisar imóveis"
@@ -178,7 +178,7 @@ export default function Home() {
             {/* Compact selects below md */}
             <div className="grid grid-cols-3 gap-2 md:hidden">
               <Select value={statusFilter} onValueChange={(val) => setStatusFilter(val as StatusFilter)}>
-                <SelectTrigger aria-label="Filtrar por situação" className="text-sm border-white/10 bg-white/5 text-white">
+                <SelectTrigger aria-label="Filtrar por situação" className="text-sm border-border bg-foreground/5 text-foreground">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -191,7 +191,7 @@ export default function Home() {
               </Select>
 
               <Select value={typeFilter} onValueChange={(val) => setTypeFilter(val as typeof typeFilter)}>
-                <SelectTrigger aria-label="Filtrar por negócio" className="text-sm border-white/10 bg-white/5 text-white">
+                <SelectTrigger aria-label="Filtrar por negócio" className="text-sm border-border bg-foreground/5 text-foreground">
                   <SelectValue>{typeFilter === 'Todos' ? 'Negócio' : typeFilter}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
@@ -202,7 +202,7 @@ export default function Home() {
               </Select>
 
               <Select value={conditionFilter} onValueChange={(val) => setConditionFilter(val as typeof conditionFilter)}>
-                <SelectTrigger aria-label="Filtrar por estado do imóvel" className="text-sm border-white/10 bg-white/5 text-white">
+                <SelectTrigger aria-label="Filtrar por estado do imóvel" className="text-sm border-border bg-foreground/5 text-foreground">
                   <SelectValue>{conditionFilter === 'Todos' ? 'Estado' : conditionFilter}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
@@ -218,7 +218,7 @@ export default function Home() {
 
             {/* Segmented groups at md+ */}
             <div className="hidden md:flex flex-wrap items-center gap-2">
-              <div role="group" aria-label="Situação" className="flex bg-white/5 p-1 rounded-lg border border-white/5">
+              <div role="group" aria-label="Situação" className="flex bg-foreground/5 p-1 rounded-lg border border-border">
                 {STATUS_FILTERS.map((s) => (
                   <Button
                     key={s}
@@ -233,7 +233,7 @@ export default function Home() {
                   </Button>
                 ))}
               </div>
-              <div role="group" aria-label="Negócio" className="flex bg-white/5 p-1 rounded-lg border border-white/5">
+              <div role="group" aria-label="Negócio" className="flex bg-foreground/5 p-1 rounded-lg border border-border">
                 {(['Todos', 'Venda', 'Aluguel'] as const).map((t) => (
                   <Button
                     key={t}
@@ -247,7 +247,7 @@ export default function Home() {
                   </Button>
                 ))}
               </div>
-              <div role="group" aria-label="Estado do imóvel" className="flex bg-white/5 p-1 rounded-lg border border-white/5">
+              <div role="group" aria-label="Estado do imóvel" className="flex bg-foreground/5 p-1 rounded-lg border border-border">
                 {(['Todos', ...PROPERTY_CONDITIONS] as const).map((c) => (
                   <Button
                     key={c}
@@ -267,32 +267,32 @@ export default function Home() {
 
         {loading ? (
           <div className="h-40 flex items-center justify-center">
-            <Loader2 className="w-8 h-8 text-primary animate-spin" aria-label="Carregando imóveis" />
+            <Loader2 className="w-8 h-8 text-primary-ink animate-spin" aria-label="Carregando imóveis" />
           </div>
         ) : count === 0 ? (
-          <p className="px-6 py-14 text-center text-sm text-white/70">
+          <p className="px-6 py-14 text-center text-sm text-foreground/70">
             Nenhum imóvel encontrado com os filtros atuais.
           </p>
         ) : (
           <>
             {/* Card list below lg (the sidebar leaves too little room for the table at md) */}
-            <ul className="lg:hidden divide-y divide-white/5 md:grid md:grid-cols-2 md:divide-y-0 md:gap-px md:bg-white/5">
+            <ul className="lg:hidden divide-y divide-border md:grid md:grid-cols-2 md:divide-y-0 md:gap-px md:bg-foreground/5">
               {filteredProperties.map((prop) => (
                 <li key={prop.id} className="relative flex items-center gap-1 bg-background/40 md:bg-background">
                   <Link
                     href={`/admin/property/${prop.id}`}
-                    className="flex flex-1 min-w-0 items-center gap-3 p-3 pr-0 active:bg-white/[0.04] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+                    className="flex flex-1 min-w-0 items-center gap-3 p-3 pr-0 active:bg-foreground/[0.04] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
                   >
                     <Thumb p={prop} size={72} />
                     <div className="min-w-0 flex-1">
-                      <p className="text-[15px] font-semibold leading-snug text-white line-clamp-2">{prop.title}</p>
-                      <p className="mt-0.5 text-sm font-bold text-white tabular-nums">
+                      <p className="text-[15px] font-semibold leading-snug text-foreground line-clamp-2">{prop.title}</p>
+                      <p className="mt-0.5 text-sm font-bold text-foreground tabular-nums">
                         {price(prop)}
-                        {prop.type === 'Aluguel' && <span className="font-normal text-white/70"> /mês</span>}
+                        {prop.type === 'Aluguel' && <span className="font-normal text-foreground/70"> /mês</span>}
                       </p>
                       <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                         <StatusChip p={prop} />
-                        <span className="text-xs text-white/70">{prop.type}</span>
+                        <span className="text-xs text-foreground/70">{prop.type}</span>
                         <SiteFlags p={prop} />
                       </div>
                     </div>
@@ -300,7 +300,7 @@ export default function Home() {
                   <Link
                     href={`/admin/cadastro/${prop.id}`}
                     aria-label={`Editar imóvel: ${prop.title}`}
-                    className={buttonVariants({ variant: 'ghost', size: 'icon', className: 'mr-2 text-white/70 hover:text-white' })}
+                    className={buttonVariants({ variant: 'ghost', size: 'icon', className: 'mr-2 text-foreground/70 hover:text-foreground' })}
                   >
                     <Pencil className="w-4 h-4" aria-hidden="true" />
                   </Link>
@@ -311,8 +311,8 @@ export default function Home() {
             {/* Table at lg+ */}
             <div className="hidden lg:block">
               <Table>
-                <TableHeader className="bg-white/[0.01]">
-                  <TableRow className="border-white/5 hover:bg-transparent">
+                <TableHeader className="bg-foreground/[0.01]">
+                  <TableRow className="border-border hover:bg-transparent">
                     <TableHead className="w-[40%]">Imóvel</TableHead>
                     <TableHead className="hidden xl:table-cell">Construtora</TableHead>
                     <TableHead>Situação</TableHead>
@@ -323,18 +323,18 @@ export default function Home() {
                 </TableHeader>
                 <TableBody>
                   {filteredProperties.map((prop) => (
-                    <TableRow key={prop.id} className="border-white/5 hover:bg-white/[0.02] transition-colors">
+                    <TableRow key={prop.id} className="border-border hover:bg-foreground/[0.02] transition-colors">
                       <TableCell>
                         <div className="flex items-center gap-4">
                           <Thumb p={prop} size={48} />
                           <div className="min-w-0 flex-1">
                             <Link
                               href={`/admin/property/${prop.id}`}
-                              className="block text-sm font-semibold text-white truncate hover:text-primary hover:underline underline-offset-4"
+                              className="block text-sm font-semibold text-foreground truncate hover:text-primary-ink hover:underline underline-offset-4"
                             >
                               {prop.title}
                             </Link>
-                            <p className="text-xs text-white/60 truncate flex items-center gap-1">
+                            <p className="text-xs text-foreground/60 truncate flex items-center gap-1">
                               <MapPin className="w-3 h-3 shrink-0" aria-hidden="true" />
                               {prop.address}
                             </p>
@@ -347,18 +347,18 @@ export default function Home() {
                         </div>
                       </TableCell>
                       <TableCell className="hidden xl:table-cell">
-                        <p className="text-sm text-white/70">{prop.companyName || '—'}</p>
+                        <p className="text-sm text-foreground/70">{prop.companyName || '—'}</p>
                       </TableCell>
                       <TableCell>
                         <StatusChip p={prop} />
-                        <p className="text-xs text-white/60 mt-1">{prop.type}</p>
+                        <p className="text-xs text-foreground/60 mt-1">{prop.type}</p>
                       </TableCell>
                       <TableCell>
-                        <p className="text-sm font-bold text-white tabular-nums">{price(prop)}</p>
-                        {prop.type === 'Aluguel' && <p className="text-xs text-white/60">por mês</p>}
+                        <p className="text-sm font-bold text-foreground tabular-nums">{price(prop)}</p>
+                        {prop.type === 'Aluguel' && <p className="text-xs text-foreground/60">por mês</p>}
                       </TableCell>
                       <TableCell className="hidden xl:table-cell">
-                        <div className="flex items-center gap-3 text-white/70">
+                        <div className="flex items-center gap-3 text-foreground/70">
                           <span className="flex items-center gap-1 text-xs">
                             <Bed className="w-3 h-3" aria-hidden="true" /> {prop.bedrooms}
                             <span className="sr-only">quartos</span>
@@ -374,7 +374,7 @@ export default function Home() {
                             href={`/admin/property/${prop.id}`}
                             aria-label={`Ver imóvel: ${prop.title}`}
                             title="Ver imóvel"
-                            className={buttonVariants({ variant: 'ghost', size: 'icon', className: 'md:size-9 text-white/70 hover:text-white' })}
+                            className={buttonVariants({ variant: 'ghost', size: 'icon', className: 'md:size-9 text-foreground/70 hover:text-foreground' })}
                           >
                             <Eye className="w-4 h-4" aria-hidden="true" />
                           </Link>
@@ -382,7 +382,7 @@ export default function Home() {
                             href={`/admin/cadastro/${prop.id}`}
                             aria-label={`Editar imóvel: ${prop.title}`}
                             title="Editar imóvel"
-                            className={buttonVariants({ variant: 'ghost', size: 'icon', className: 'md:size-9 text-white/70 hover:text-white' })}
+                            className={buttonVariants({ variant: 'ghost', size: 'icon', className: 'md:size-9 text-foreground/70 hover:text-foreground' })}
                           >
                             <Pencil className="w-4 h-4" aria-hidden="true" />
                           </Link>

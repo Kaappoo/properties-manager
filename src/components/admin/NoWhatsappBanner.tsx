@@ -13,10 +13,10 @@ function Banner({ onGoToWhatsapp }: { onGoToWhatsapp?: () => void }) {
       className="flex flex-col items-start gap-3 rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="flex gap-3">
-        <MessageCircleWarning className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" aria-hidden="true" />
+        <MessageCircleWarning className="mt-0.5 h-5 w-5 shrink-0 text-amber-800 dark:text-amber-300" aria-hidden="true" />
         <div>
-          <p className="text-sm font-semibold text-amber-200">O site está sem botão de WhatsApp</p>
-          <p className="text-sm text-amber-100/80">Cadastre um contato para os visitantes falarem com você.</p>
+          <p className="text-sm font-semibold text-amber-800 dark:text-amber-200">O site está sem botão de WhatsApp</p>
+          <p className="text-sm text-foreground/80">Cadastre um contato para os visitantes falarem com você.</p>
         </div>
       </div>
       {onGoToWhatsapp ? (

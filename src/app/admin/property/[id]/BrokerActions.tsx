@@ -18,8 +18,8 @@ interface BrokerActionsProps {
   children?: ReactNode;
 }
 
-const dialogCls = 'bg-card border border-white/10 text-white';
-const cancelBtn = <Button variant="outline" className="border-white/10 bg-transparent text-white hover:bg-white/5" />;
+const dialogCls = 'bg-card border border-border text-foreground';
+const cancelBtn = <Button variant="outline" className="border-border bg-transparent text-foreground hover:bg-foreground/5" />;
 
 export default function BrokerActions({ propertyId, isSold, isDeactivated, secondary, children }: BrokerActionsProps) {
   const router = useRouter();
@@ -76,7 +76,7 @@ export default function BrokerActions({ propertyId, isSold, isDeactivated, secon
         <div
           role={error ? 'alert' : 'status'}
           className={`flex items-start gap-3 rounded-xl border p-4 text-sm ${
-            error ? 'border-red-500/30 bg-red-500/10 text-red-300' : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+            error ? 'border-red-500/30 bg-red-500/10 text-red-800 dark:text-red-300' : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
           }`}
         >
           {error ? <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> : <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />}
@@ -99,7 +99,7 @@ export default function BrokerActions({ propertyId, isSold, isDeactivated, secon
           type="button"
           onClick={() => updateProperty.mutate({ id: propertyId, data: { soldAt: null, deactivatedAt: null } })}
           disabled={updateProperty.isPending}
-          className={`${statusBtn} w-full bg-white/5 hover:bg-white/10 text-white border-white/15 disabled:opacity-50`}
+          className={`${statusBtn} w-full bg-foreground/5 hover:bg-foreground/10 text-foreground border-foreground/15 disabled:opacity-50`}
         >
           {updateProperty.isPending ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <RotateCcw className="w-4 h-4" aria-hidden="true" />}
           Reativar imóvel
@@ -113,7 +113,7 @@ export default function BrokerActions({ propertyId, isSold, isDeactivated, secon
             <button
               type="button"
               onClick={() => setIsSellOpen(true)}
-              className={`${statusBtn} bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border-emerald-500/25`}
+              className={`${statusBtn} bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border-emerald-500/25`}
             >
               <BadgeCheck className="w-4 h-4" aria-hidden="true" />
               Marcar como vendido
@@ -123,7 +123,7 @@ export default function BrokerActions({ propertyId, isSold, isDeactivated, secon
             <button
               type="button"
               onClick={() => setIsDeactivateOpen(true)}
-              className={`${statusBtn} bg-orange-500/10 hover:bg-orange-500/20 text-orange-300 border-orange-500/25`}
+              className={`${statusBtn} bg-orange-500/10 hover:bg-orange-500/20 text-orange-800 dark:text-orange-300 border-orange-500/25`}
             >
               <PowerOff className="w-4 h-4" aria-hidden="true" />
               Desativar imóvel
@@ -135,12 +135,12 @@ export default function BrokerActions({ propertyId, isSold, isDeactivated, secon
       {children}
 
       {/* Danger zone: low emphasis, last */}
-      <div className="pt-4 border-t border-white/5">
+      <div className="pt-4 border-t border-border">
         <button
           type="button"
           onClick={() => setIsDeleteOpen(true)}
           disabled={deleteProperty.isPending}
-          className="inline-flex h-11 md:h-9 items-center gap-2 rounded-lg px-2 -mx-2 text-sm text-red-300/90 hover:text-red-300 hover:bg-red-500/10 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400"
+          className="inline-flex h-11 md:h-9 items-center gap-2 rounded-lg px-2 -mx-2 text-sm text-red-800 dark:text-red-300/90 hover:text-red-800 dark:hover:text-red-300 hover:bg-red-500/10 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400"
         >
           {deleteProperty.isPending ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Trash2 className="w-4 h-4" aria-hidden="true" />}
           Excluir imóvel
@@ -151,7 +151,7 @@ export default function BrokerActions({ propertyId, isSold, isDeactivated, secon
         <DialogContent className={dialogCls}>
           <DialogHeader>
             <DialogTitle>Marcar imóvel como vendido?</DialogTitle>
-            <DialogDescription className="text-white/70">
+            <DialogDescription className="text-foreground/70">
               O imóvel recebe a data de hoje como data de venda e sai da lista de imóveis ativos.
             </DialogDescription>
           </DialogHeader>
@@ -173,7 +173,7 @@ export default function BrokerActions({ propertyId, isSold, isDeactivated, secon
         <DialogContent className={dialogCls}>
           <DialogHeader>
             <DialogTitle>Desativar imóvel?</DialogTitle>
-            <DialogDescription className="text-white/70">
+            <DialogDescription className="text-foreground/70">
               O imóvel sai da lista de imóveis ativos e do site. Os dados continuam salvos.
             </DialogDescription>
           </DialogHeader>
@@ -194,8 +194,8 @@ export default function BrokerActions({ propertyId, isSold, isDeactivated, secon
       <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
         <DialogContent className={dialogCls}>
           <DialogHeader>
-            <DialogTitle className="text-red-400">Excluir imóvel?</DialogTitle>
-            <DialogDescription className="text-white/70">
+            <DialogTitle className="text-red-800 dark:text-red-400">Excluir imóvel?</DialogTitle>
+            <DialogDescription className="text-foreground/70">
               Esta ação não pode ser desfeita: o imóvel e todos os dados dele são apagados. Se só quer tirar do ar, use
               “Desativar imóvel”.
             </DialogDescription>
@@ -205,7 +205,7 @@ export default function BrokerActions({ propertyId, isSold, isDeactivated, secon
             <Button
               onClick={() => deleteProperty.mutate({ id: propertyId })}
               disabled={deleteProperty.isPending}
-              className="bg-red-500 hover:bg-red-600 text-white"
+              className="bg-red-500 hover:bg-red-600 text-foreground"
             >
               {deleteProperty.isPending ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : null}
               Excluir definitivamente

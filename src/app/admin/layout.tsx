@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import Sidebar from '@/components/Sidebar/Sidebar';
-import TenantStyle from '@/components/tenant/TenantStyle';
 import Provider from '@/lib/trpc/Provider';
 import { auth } from '@/auth';
 import { getTenantFromHeaders } from '@/lib/tenant';
+import { getBrand } from '@/lib/site/brand';
 
 export async function generateMetadata(): Promise<Metadata> {
   const tenant = getTenantFromHeaders(await headers());
@@ -16,13 +16,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const session = await auth();
-  const tenant = getTenantFromHeaders(await headers());
+  const [session, brand] = await Promise.all([auth(), getBrand()]);
 
   return (
-    <Provider tenant={tenant}>
-      <TenantStyle tenant={tenant} />
-      <div className="flex flex-col md:flex-row h-screen overflow-hidden">
+    <Provider tenant={brand.tenant}>
+      {/* The agency's own theme (Configurar Site > Aparência): colours, light/dark, heading font, corners */}
+      <style dangerouslySetInnerHTML={{ __html: brand.css }} />
+      <div className="brand-admin flex flex-col md:flex-row h-screen overflow-hidden" data-mode={brand.mode} data-font={brand.settings.theme.font}>
         <Sidebar user={session?.user} />
         <main className="flex-1 overflow-y-auto bg-background relative">{children}</main>
       </div>

@@ -20,7 +20,7 @@ function NotConfigured() {
     );
   }, []);
   return (
-    <p className="text-sm text-amber-200 border border-dashed border-amber-400/40 rounded-lg p-4">
+    <p className="text-sm text-amber-800 dark:text-amber-200 border border-dashed border-amber-400/40 rounded-lg p-4">
       Envio de fotos ainda não está ativado. Fale com o suporte.
     </p>
   );
@@ -48,7 +48,7 @@ export function SingleImageUpload({
 }) {
   if (value) {
     return (
-      <div className={`relative w-full max-w-xs ${aspect} rounded-lg overflow-hidden border border-white/10 group bg-white/5`}>
+      <div className={`relative w-full max-w-xs ${aspect} rounded-lg overflow-hidden border border-border group bg-foreground/5`}>
         <Image src={value} alt="" fill sizes="320px" className="object-contain" />
         <button
           type="button"
@@ -75,10 +75,10 @@ export function SingleImageUpload({
           type="button"
           variant="outline"
           onClick={() => open()}
-          className={`w-full max-w-xs ${aspect} h-auto md:h-auto flex flex-col items-center justify-center gap-2 border-dashed bg-white/5 hover:bg-white/10 border-white/20`}
+          className={`w-full max-w-xs ${aspect} h-auto md:h-auto flex flex-col items-center justify-center gap-2 border-dashed bg-foreground/5 hover:bg-foreground/10 border-foreground/20`}
         >
-          <ImagePlus className="w-6 h-6 text-white/70" aria-hidden="true" />
-          <span className="text-sm text-white/80">{label}</span>
+          <ImagePlus className="w-6 h-6 text-foreground/70" aria-hidden="true" />
+          <span className="text-sm text-foreground/80">{label}</span>
         </Button>
       )}
     </CldUploadWidget>
@@ -117,7 +117,7 @@ export function GalleryUpload({
     <div className="space-y-3">
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
         {all.map((url, i) => (
-          <div key={`${url}-${i}`} className="relative aspect-[4/3] rounded-lg overflow-hidden border border-white/10 group bg-white/5">
+          <div key={`${url}-${i}`} className="relative aspect-[4/3] rounded-lg overflow-hidden border border-border group bg-foreground/5">
             <Image src={url} alt={`Foto ${i + 1}`} fill sizes="(min-width: 768px) 200px, 50vw" loading={i === 0 ? "eager" : "lazy"} className="object-cover" />
             {i === 0 && (
               <span className="absolute top-2 left-2 bg-primary text-primary-foreground text-xs font-bold px-2 py-0.5 rounded-full">
@@ -144,7 +144,7 @@ export function GalleryUpload({
                   </button>
                 )}
               </div>
-              <button type="button" onClick={() => set(all.filter((_, j) => j !== i))} className="p-2 md:p-1 rounded bg-red-500/80 text-white" aria-label="Remover foto">
+              <button type="button" onClick={() => set(all.filter((_, j) => j !== i))} className="p-2 md:p-1 rounded bg-red-500/80 text-foreground" aria-label="Remover foto">
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -169,17 +169,17 @@ export function GalleryUpload({
                 pending.current = all;
                 open();
               }}
-              className="aspect-[4/3] h-auto md:h-auto flex flex-col items-center justify-center gap-2 border-dashed bg-white/5 hover:bg-white/10 border-white/20"
+              className="aspect-[4/3] h-auto md:h-auto flex flex-col items-center justify-center gap-2 border-dashed bg-foreground/5 hover:bg-foreground/10 border-foreground/20"
             >
-              <ImagePlus className="w-6 h-6 text-white/70" aria-hidden="true" />
-              <span className="text-sm text-white/80">Adicionar fotos</span>
+              <ImagePlus className="w-6 h-6 text-foreground/70" aria-hidden="true" />
+              <span className="text-sm text-foreground/80">Adicionar fotos</span>
             </Button>
           )}
         </CldUploadWidget>
         )}
       </div>
       {!cloudinaryReady && <NotConfigured />}
-      <p className="text-xs text-white/70">
+      <p className="text-xs text-foreground/70">
         A primeira foto é a capa. Use as setas para ordenar e a estrela para escolher a capa.
       </p>
     </div>

@@ -26,7 +26,7 @@ export default function EditPropertyPage({ params }: { params: Promise<{ id: str
   if (isLoading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
-        <Loader2 className="w-10 h-10 text-primary animate-spin" aria-label="Carregando imóvel" />
+        <Loader2 className="w-10 h-10 text-primary-ink animate-spin" aria-label="Carregando imóvel" />
       </div>
     );
   }
@@ -35,7 +35,7 @@ export default function EditPropertyPage({ params }: { params: Promise<{ id: str
     return (
       <div className="min-h-[60vh] flex items-center justify-center flex-col gap-4 px-4 text-center">
         <h1 className="text-2xl font-bold">Imóvel não encontrado</h1>
-        <Link href="/admin" className="text-primary hover:underline">
+        <Link href="/admin" className="text-primary-ink hover:underline">
           Voltar para imóveis
         </Link>
       </div>
@@ -47,13 +47,13 @@ export default function EditPropertyPage({ params }: { params: Promise<{ id: str
       <div className="mb-6 md:mb-8">
         <Link
           href={`/admin/property/${id}`}
-          className="inline-flex h-11 md:h-auto items-center gap-2 text-white/70 hover:text-white transition-colors mb-2 md:mb-4 text-sm"
+          className="inline-flex h-11 md:h-auto items-center gap-2 text-foreground/70 hover:text-foreground transition-colors mb-2 md:mb-4 text-sm"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           Voltar para o imóvel
         </Link>
-        <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tight">Editar imóvel</h1>
-        <p className="text-sm md:text-base text-white/70 mt-1 truncate">{property.title}</p>
+        <h1 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight">Editar imóvel</h1>
+        <p className="text-sm md:text-base text-foreground/70 mt-1 truncate">{property.title}</p>
       </div>
 
       <PropertyForm

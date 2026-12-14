@@ -74,8 +74,8 @@ export default function UsersClient() {
     <div className="px-4 py-6 md:p-8 pb-20">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 md:mb-10">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-white mb-1 md:mb-2 tracking-tight">Usuários</h1>
-          <p className="text-white/70 text-sm">Administre os usuários e suas permissões no sistema.</p>
+          <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-1 md:mb-2 tracking-tight">Usuários</h1>
+          <p className="text-foreground/70 text-sm">Administre os usuários e suas permissões no sistema.</p>
         </div>
 
         <Dialog open={isOpen} onOpenChange={(open) => {
@@ -83,24 +83,24 @@ export default function UsersClient() {
           if (!open) resetForm();
         }}>
           <DialogTrigger render={<Button className="w-full md:w-auto"><Plus className="w-5 h-5" aria-hidden="true" /> Novo usuário</Button>} />
-          <DialogContent className="sm:max-w-[425px] bg-card border-white/10">
+          <DialogContent className="sm:max-w-[425px] bg-card border-border">
             <DialogHeader>
-              <DialogTitle className="text-white">{editingUserId ? 'Editar usuário' : 'Novo usuário'}</DialogTitle>
+              <DialogTitle className="text-foreground">{editingUserId ? 'Editar usuário' : 'Novo usuário'}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4 pt-4">
               <div className="space-y-2">
-                <label htmlFor="user-name" className="text-sm font-medium text-white/80">Nome</label>
+                <label htmlFor="user-name" className="text-sm font-medium text-foreground/80">Nome</label>
                 <Input
                   id="user-name"
                   autoComplete="name"
                   required
                   value={formData.name}
                   onChange={e => setFormData({ ...formData, name: e.target.value })}
-                  className="bg-white/5 border-white/10 text-white"
+                  className="bg-foreground/5 border-border text-foreground"
                 />
               </div>
               <div className="space-y-2">
-                <label htmlFor="user-email" className="text-sm font-medium text-white/80">E-mail</label>
+                <label htmlFor="user-email" className="text-sm font-medium text-foreground/80">E-mail</label>
                 <Input
                   id="user-email"
                   autoComplete="off"
@@ -108,11 +108,11 @@ export default function UsersClient() {
                   type="email"
                   value={formData.email}
                   onChange={e => setFormData({ ...formData, email: e.target.value })}
-                  className="bg-white/5 border-white/10 text-white"
+                  className="bg-foreground/5 border-border text-foreground"
                 />
               </div>
               <div className="space-y-2">
-                <label htmlFor="user-password" className="text-sm font-medium text-white/80">Senha {editingUserId && '(deixe em branco para manter)'}</label>
+                <label htmlFor="user-password" className="text-sm font-medium text-foreground/80">Senha {editingUserId && '(deixe em branco para manter)'}</label>
                 <Input
                   id="user-password"
                   autoComplete="new-password"
@@ -120,7 +120,7 @@ export default function UsersClient() {
                   required={!editingUserId}
                   value={formData.password}
                   onChange={e => setFormData({ ...formData, password: e.target.value })}
-                  className="bg-white/5 border-white/10 text-white"
+                  className="bg-foreground/5 border-border text-foreground"
                 />
               </div>
               <div className="flex items-center space-x-2 pt-2">
@@ -131,12 +131,12 @@ export default function UsersClient() {
                   onChange={e => setFormData({ ...formData, isAdminn: e.target.checked })}
                   className="w-5 h-5 rounded border-gray-600 bg-gray-700 accent-primary"
                 />
-                <label htmlFor="isAdminn" className="min-h-11 md:min-h-0 text-sm font-medium text-white/80 flex items-center">
+                <label htmlFor="isAdminn" className="min-h-11 md:min-h-0 text-sm font-medium text-foreground/80 flex items-center">
                   <Shield className="w-4 h-4 mr-1" /> Permissão de Administrador
                 </label>
               </div>
               {(createMutation.error || updateMutation.error) && (
-                <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
+                <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-800 dark:text-red-300">
                   Não foi possível salvar o usuário. {(createMutation.error ?? updateMutation.error)?.message}
                 </p>
               )}
@@ -152,10 +152,10 @@ export default function UsersClient() {
         </Dialog>
       </div>
 
-      <Card className="border-white/5 bg-white/[0.02] overflow-hidden">
+      <Card className="border-border bg-foreground/[0.02] overflow-hidden">
         <Table>
-          <TableHeader className="bg-white/[0.01]">
-            <TableRow className="border-white/5 hover:bg-transparent">
+          <TableHeader className="bg-foreground/[0.01]">
+            <TableRow className="border-border hover:bg-transparent">
               <TableHead>Nome</TableHead>
               <TableHead className="hidden md:table-cell">E-mail</TableHead>
               <TableHead>Acesso</TableHead>
@@ -166,38 +166,38 @@ export default function UsersClient() {
             {isLoading ? (
               <TableRow>
                 <TableCell colSpan={4} className="h-40 text-center">
-                  <Loader2 className="w-8 h-8 text-primary animate-spin mx-auto" />
+                  <Loader2 className="w-8 h-8 text-primary-ink animate-spin mx-auto" />
                 </TableCell>
               </TableRow>
             ) : users.length > 0 ? (
               users.map((user) => (
-                <TableRow key={user.id} className="border-white/5 hover:bg-white/[0.02] group transition-colors">
-                  <TableCell className="font-medium text-white">
+                <TableRow key={user.id} className="border-border hover:bg-foreground/[0.02] group transition-colors">
+                  <TableCell className="font-medium text-foreground">
                     {user.name || '---'}
-                    <div className="md:hidden text-xs text-white/70 font-normal mt-0.5 break-all">{user.email}</div>
+                    <div className="md:hidden text-xs text-foreground/70 font-normal mt-0.5 break-all">{user.email}</div>
                   </TableCell>
-                  <TableCell className="text-white/70 hidden md:table-cell">{user.email}</TableCell>
+                  <TableCell className="text-foreground/70 hidden md:table-cell">{user.email}</TableCell>
                   <TableCell>
                     {user.isAdminn ? (
-                      <span className="inline-flex items-center rounded-full bg-emerald-400/10 px-2 py-1 text-xs font-medium text-emerald-400 ring-1 ring-inset ring-emerald-400/20">
+                      <span className="inline-flex items-center rounded-full bg-emerald-400/10 px-2 py-1 text-xs font-medium text-emerald-800 dark:text-emerald-400 ring-1 ring-inset ring-emerald-400/20">
                         Admin
                       </span>
                     ) : (
-                      <span className="inline-flex items-center rounded-full bg-white/10 px-2 py-1 text-xs font-medium text-white/70 ring-1 ring-inset ring-white/20">
+                      <span className="inline-flex items-center rounded-full bg-foreground/10 px-2 py-1 text-xs font-medium text-foreground/70 ring-1 ring-inset ring-foreground/20">
                         Corretor
                       </span>
                     )}
                   </TableCell>
                   <TableCell className="text-right">
                     <Button variant="ghost" size="icon" aria-label={`Editar usuário ${user.name || user.email}`} onClick={() => handleEdit(user)}>
-                      <Edit className="w-4 h-4 text-white/70 hover:text-white" aria-hidden="true" />
+                      <Edit className="w-4 h-4 text-foreground/70 hover:text-foreground" aria-hidden="true" />
                     </Button>
                   </TableCell>
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={4} className="h-40 text-center text-white/70">
+                <TableCell colSpan={4} className="h-40 text-center text-foreground/70">
                   Nenhum usuário encontrado.
                 </TableCell>
               </TableRow>
