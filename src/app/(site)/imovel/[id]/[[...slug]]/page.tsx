@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -35,19 +36,32 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .replace(/\s+/g, ' ')
     .slice(0, 160);
   const canonical = propertyPath(p);
-  const images = [p.image, ...p.images].filter(Boolean).slice(0, 4);
+  // Link preview card (WhatsApp etc.). The version changes whenever something shown on the
+  // card changes, so apps that cache previews per image URL pick up the new one.
+  const ogVersion = createHash('sha1')
+    .update(
+      JSON.stringify([p.title, p.price, p.type, p.kind, place, p.image, p.images[0], p.bedrooms, p.area, p.parkingSpots,
+        p.isActive, p.isSold, settings.listing.showPrice, settings.theme, settings.company.name])
+    )
+    .digest('hex')
+    .slice(0, 10);
+  const ogImage = { url: `/api/og/imovel/${p.id}?v=${ogVersion}`, width: 1200, height: 630, alt: p.title, type: 'image/jpeg' };
 
   return {
     title,
     description,
     alternates: { canonical },
+    // Replaces the layout's openGraph as a whole, so siteName and locale are repeated here.
     openGraph: {
       type: 'website',
+      locale: 'pt_BR',
+      siteName: settings.company.name,
       title,
       description,
       url: canonical,
-      images: images.map((url) => ({ url, alt: p.title })),
+      images: [ogImage],
     },
+    twitter: { card: 'summary_large_image', title, description, images: [ogImage.url] },
     // Hidden, sold or deactivated listings stay reachable by link but out of Google.
     robots: p.showOnSite && p.isActive ? undefined : { index: false, follow: true },
   };
