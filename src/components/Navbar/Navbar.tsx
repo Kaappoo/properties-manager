@@ -56,12 +56,6 @@ export default async function Navbar() {
               >
                 Entrar
               </Link>
-              <Link
-                href="/register"
-                className="bg-white/5 border border-white/10 hover:bg-white/10 text-white text-xs font-medium px-4 py-2 rounded-lg transition-all"
-              >
-                Registrar
-              </Link>
             </div>
           )}
         </div>

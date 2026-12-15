@@ -2,9 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
 import { signIn } from 'next-auth/react';
-import { Mail, Lock, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Mail, Lock, ArrowRight, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -17,7 +16,6 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const registered = searchParams.get('registered') === 'true';
   const tenant = useTenant();
   const brandName = tenant?.name || 'Painel';
   const brandLogo = tenant?.logoShort || brandName.charAt(0);
@@ -39,7 +37,11 @@ export default function LoginPage() {
       });
 
       if (result?.error) {
-        setError('Credenciais inválidas. Tente novamente.');
+        setError(
+          result.code === 'rate_limited'
+            ? 'Muitas tentativas de login. Aguarde 15 minutos e tente novamente.'
+            : 'Credenciais inválidas. Tente novamente.'
+        );
         setLoading(false);
       } else {
         const from = searchParams.get('from');
@@ -77,13 +79,6 @@ export default function LoginPage() {
           </CardHeader>
 
           <CardContent>
-            {registered && (
-              <div role="status" className="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-800 dark:text-emerald-300 text-sm flex items-center gap-3">
-                <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
-                Conta criada com sucesso! Faça login agora.
-              </div>
-            )}
-
             {error && (
               <div role="alert" className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-800 dark:text-red-300 text-sm flex items-center gap-3">
                 <AlertCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
@@ -140,12 +135,9 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            <div className="mt-8 text-center text-sm text-foreground/70">
-              Ainda não tem acesso?{' '}
-              <Link href="/register" className="inline-flex min-h-11 md:min-h-0 items-center text-primary-ink underline-offset-4 hover:underline font-medium">
-                Solicitar registro
-              </Link>
-            </div>
+            <p className="mt-8 text-center text-sm text-foreground/70">
+              Ainda não tem acesso? Peça a um administrador da sua imobiliária.
+            </p>
           </CardContent>
         </Card>
       </div>

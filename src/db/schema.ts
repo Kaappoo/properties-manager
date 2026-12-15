@@ -36,6 +36,13 @@ export const users = pgTable('user', {
   tenantId: text('tenant_id').notNull().references(() => tenants.id),
 });
 
+// Failed sign-in counters (fixed window), keyed by account and by IP.
+export const loginAttempts = pgTable('login_attempts', {
+  key: text('key').primaryKey(),
+  count: integer('count').notNull().default(0),
+  resetAt: timestamp('reset_at', { mode: 'date' }).notNull(),
+});
+
 export const accounts = pgTable(
   'account',
   {
