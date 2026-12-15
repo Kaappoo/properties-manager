@@ -37,7 +37,11 @@ export default function LoginPage() {
       });
 
       if (result?.error) {
-        setError('Credenciais inválidas. Tente novamente.');
+        setError(
+          result.code === 'rate_limited'
+            ? 'Muitas tentativas de login. Aguarde 15 minutos e tente novamente.'
+            : 'Credenciais inválidas. Tente novamente.'
+        );
         setLoading(false);
       } else {
         const from = searchParams.get('from');

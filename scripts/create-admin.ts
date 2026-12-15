@@ -11,7 +11,7 @@
  * after the first login (an admin can set a new one in /admin/users).
  */
 
-import { neon } from '@neondatabase/serverless';
+import { neon, neonConfig } from '@neondatabase/serverless';
 import bcrypt from 'bcryptjs';
 import { randomBytes, randomUUID } from 'crypto';
 import * as dotenv from 'dotenv';
@@ -38,6 +38,10 @@ async function main() {
     process.exit(1);
   }
 
+  // Same optional local endpoint as src/db/index.ts (local development/testing).
+  if (process.env.NEON_FETCH_ENDPOINT) {
+    neonConfig.fetchEndpoint = process.env.NEON_FETCH_ENDPOINT;
+  }
   const sql = neon(process.env.DATABASE_URL);
 
   const [tenant] = await sql`SELECT id, name FROM tenants WHERE slug = ${slug} LIMIT 1`;
