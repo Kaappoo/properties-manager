@@ -14,7 +14,7 @@ function luminance(hex: string) {
 }
 
 /** Picks black-ish or white text, whichever has the higher contrast ratio on `hex`. */
-function readableOn(hex: string) {
+export function readableOn(hex: string) {
   const l = luminance(hex);
   const onWhite = 1.05 / (l + 0.05);
   const onDark = (l + 0.05) / (luminance('#111111') + 0.05);
