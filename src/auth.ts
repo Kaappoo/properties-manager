@@ -8,6 +8,12 @@ import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { type DefaultSession } from 'next-auth';
 import { headers } from 'next/headers';
+import { createHash } from 'crypto';
+
+/** Short fingerprint of the stored password hash: changing the password ends existing sessions. */
+function passwordVersion(hash: string | null | undefined) {
+  return createHash('sha256').update(hash ?? '').digest('hex').slice(0, 16);
+}
 
 declare module 'next-auth' {
   interface Session {
@@ -62,10 +68,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           const passwordsMatch = await bcrypt.compare(password, user.password);
 
           if (passwordsMatch) {
-            return {
-              ...user,
-              tenantId: user.tenantId,
-            };
+            return user;
           }
         }
 
@@ -87,7 +90,21 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.sub = user.id;
         token.isAdminn = user.isAdminn;
         token.tenantId = user.tenantId;
+        token.pwv = passwordVersion((user as { password?: string | null }).password);
+        return token;
       }
+
+      // Re-read the user on every request so that a deleted user, a removed admin
+      // role or a password change takes effect immediately, not when the token expires.
+      if (!token.sub) return null;
+      const [current] = await db
+        .select({ isAdminn: users.isAdminn, tenantId: users.tenantId, password: users.password })
+        .from(users)
+        .where(eq(users.id, token.sub));
+      if (!current || token.pwv !== passwordVersion(current.password)) return null;
+
+      token.isAdminn = current.isAdminn;
+      token.tenantId = current.tenantId;
       return token;
     },
   },

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { router, publicProcedure, adminProcedure } from '../trpc';
+import { router, adminProcedure } from '../trpc';
 import { db } from '@/db';
 import { users } from '@/db/schema';
 import bcrypt from 'bcryptjs';
@@ -7,52 +7,6 @@ import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 
 export const userRouter = router({
-  register: publicProcedure
-    .input(
-      z.object({
-        name: z.string().min(2),
-        email: z.string().email(),
-        password: z.string().min(6),
-      })
-    )
-    .mutation(async ({ input, ctx }) => {
-      const { name, email, password } = input;
-
-      // Check email uniqueness within the tenant
-      const [existingUser] = await db
-        .select()
-        .from(users)
-        .where(and(
-          eq(users.email, email),
-          eq(users.tenantId, ctx.tenantId),
-        ));
-
-      if (existingUser) {
-        throw new TRPCError({
-          code: 'CONFLICT',
-          message: 'Usuário já existe com este email.',
-        });
-      }
-
-      const hashedPassword = await bcrypt.hash(password, 10);
-
-      const [newUser] = await db
-        .insert(users)
-        .values({
-          name,
-          email,
-          password: hashedPassword,
-          tenantId: ctx.tenantId,
-        })
-        .returning();
-
-      return {
-        id: newUser.id,
-        name: newUser.name,
-        email: newUser.email,
-      };
-    }),
-
   list: adminProcedure.query(async ({ ctx }) => {
     return db.select({
       id: users.id,
@@ -124,6 +78,21 @@ export const userRouter = router({
     )
     .mutation(async ({ input, ctx }) => {
       const { id, name, email, password, isAdminn } = input;
+
+      // A tenant must always keep at least one admin: refuse to remove the role
+      // from the last one (an admin demoting themselves included).
+      if (!isAdminn) {
+        const admins = await db
+          .select({ id: users.id })
+          .from(users)
+          .where(and(eq(users.tenantId, ctx.tenantId), eq(users.isAdminn, true)));
+        if (admins.length === 1 && admins[0].id === id) {
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: 'A imobiliária precisa ter pelo menos um administrador.',
+          });
+        }
+      }
 
       const updateData: Record<string, unknown> = { name, email, isAdminn };
 

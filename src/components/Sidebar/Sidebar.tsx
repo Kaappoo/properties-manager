@@ -207,12 +207,6 @@ export default function Sidebar({ user }: { user?: { name?: string | null; email
               >
                 Entrar
               </Link>
-              <Link
-                href="/register"
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-foreground/5 border border-border text-foreground/70 text-xs font-medium hover:bg-foreground/10 transition-all"
-              >
-                Registrar
-              </Link>
             </div>
           )}
         </div>

@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   const brand = await getBrand();
-  // Suspense: the login page reads search params (?from=, ?registered=).
+  // Suspense: the login page reads search params (?from=).
   return (
     <Provider tenant={brand.tenant}>
       <style dangerouslySetInnerHTML={{ __html: brand.css }} />

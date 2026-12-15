@@ -42,7 +42,7 @@ const isAuthed = t.middleware(({ ctx, next }) => {
     throw new TRPCError({ code: 'UNAUTHORIZED' });
   }
   // A session from one tenant must not act on another tenant's data.
-  if (ctx.session.user.tenantId && ctx.session.user.tenantId !== ctx.tenantId) {
+  if (ctx.session.user.tenantId !== ctx.tenantId) {
     throw new TRPCError({ code: 'FORBIDDEN' });
   }
   return next({
@@ -56,7 +56,7 @@ const isAdmin = t.middleware(({ ctx, next }) => {
   if (!ctx.session || !ctx.session.user) {
     throw new TRPCError({ code: 'UNAUTHORIZED' });
   }
-  if (ctx.session.user.tenantId && ctx.session.user.tenantId !== ctx.tenantId) {
+  if (ctx.session.user.tenantId !== ctx.tenantId) {
     throw new TRPCError({ code: 'FORBIDDEN' });
   }
   if (!ctx.session.user.isAdminn) {
