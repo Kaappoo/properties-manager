@@ -19,12 +19,12 @@ export default function SiteFooter({ settings, cities }: { settings: SiteSetting
           {company.description && <p className="text-sm text-muted-foreground leading-relaxed">{company.description}</p>}
           <div className="flex gap-3">
             {company.instagram && (
-              <a href={company.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="p-2 rounded-full border border-border hover:text-primary hover:border-primary">
+              <a href={company.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="p-3 rounded-full border border-border hover:text-primary hover:border-primary">
                 <InstagramIcon />
               </a>
             )}
             {company.facebook && (
-              <a href={company.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="p-2 rounded-full border border-border hover:text-primary hover:border-primary">
+              <a href={company.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="p-3 rounded-full border border-border hover:text-primary hover:border-primary">
                 <FacebookIcon />
               </a>
             )}
@@ -33,10 +33,10 @@ export default function SiteFooter({ settings, cities }: { settings: SiteSetting
 
         <div>
           <p className="font-heading font-semibold mb-4">Navegação</p>
-          <ul className="space-y-2 text-sm text-muted-foreground">
+          <ul className="space-y-1 text-sm text-muted-foreground">
             {navLinks(settings.navigation).map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="hover:text-foreground">
+                <Link href={l.href} className="inline-flex items-center min-h-10 hover:text-foreground">
                   {l.label}
                 </Link>
               </li>
@@ -48,10 +48,10 @@ export default function SiteFooter({ settings, cities }: { settings: SiteSetting
           {cities.length > 0 && (
             <>
               <p className="font-heading font-semibold mb-4">Imóveis por cidade</p>
-              <ul className="space-y-2 text-sm text-muted-foreground">
+              <ul className="space-y-1 text-sm text-muted-foreground">
                 {cities.slice(0, 8).map((c) => (
                   <li key={c.slug}>
-                    <Link href={`/imoveis/${c.slug}`} className="hover:text-foreground">
+                    <Link href={`/imoveis/${c.slug}`} className="inline-flex items-center min-h-10 hover:text-foreground">
                       Imóveis em {c.name}
                     </Link>
                   </li>
@@ -66,15 +66,17 @@ export default function SiteFooter({ settings, cities }: { settings: SiteSetting
           <ul className="space-y-3 text-sm text-muted-foreground">
             {whatsapp.contacts.map((c) => (
               <li key={c.id}>
-                <a href={whatsappLink(c.phone, whatsapp.defaultMessage)} target="_blank" rel="noopener noreferrer" data-wa-contact={c.name} className="flex items-center gap-2 hover:text-foreground">
+                <a href={whatsappLink(c.phone, whatsapp.defaultMessage)} target="_blank" rel="noopener noreferrer" data-wa-contact={c.name} className="flex items-center gap-2 py-1 hover:text-foreground">
                   <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
                   {c.name}: {formatPhone(c.phone)}
                 </a>
               </li>
             ))}
             {company.phone && (
-              <li className="flex items-center gap-2">
-                <Phone className="w-4 h-4" /> {company.phone}
+              <li>
+                <a href={`tel:${company.phone.replace(/[^\d+]/g, '')}`} className="flex items-center gap-2 py-1 hover:text-foreground">
+                  <Phone className="w-4 h-4" /> {company.phone}
+                </a>
               </li>
             )}
             {company.email && (
@@ -111,12 +113,16 @@ export default function SiteFooter({ settings, cities }: { settings: SiteSetting
         </div>
       </div>
       <div className="border-t border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row justify-between gap-2 text-xs text-muted-foreground">
+        <div
+          className={`max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-muted-foreground ${
+            settings.whatsapp.floatingButton && whatsapp.contacts.length > 0 ? 'pb-24 sm:pb-5' : ''
+          }`}
+        >
           <p>
             © {year} {company.name}
             {company.creci ? ` · CRECI ${company.creci}` : ''}. Todos os direitos reservados.
           </p>
-          <Link href="/admin" className="hover:text-foreground" rel="nofollow">
+          <Link href="/admin" className="inline-flex items-center min-h-10 self-start hover:text-foreground" rel="nofollow">
             Área do corretor
           </Link>
         </div>

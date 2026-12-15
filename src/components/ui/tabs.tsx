@@ -11,11 +11,11 @@ export function TabsList({ className, children, ...props }: ComponentProps<typeo
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
-      className={cn('relative z-0 flex items-center gap-1 overflow-x-auto border-b border-white/10', className)}
+      className={cn('relative z-0 flex items-center gap-1 overflow-x-auto border-b border-border', className)}
       {...props}
     >
       {children}
-      <TabsPrimitive.Indicator className="absolute bottom-[-1px] left-0 -z-[1] h-[3px] w-[var(--active-tab-width)] translate-x-[var(--active-tab-left)] rounded-full bg-primary transition-[translate,width] duration-300" />
+      <TabsPrimitive.Indicator data-slot="tabs-indicator" className="absolute bottom-[-1px] left-0 -z-[1] h-[3px] w-[var(--active-tab-width)] translate-x-[var(--active-tab-left)] rounded-full bg-primary transition-[translate,width] duration-300" />
     </TabsPrimitive.List>
   );
 }
@@ -25,8 +25,8 @@ export function TabsTab({ className, ...props }: ComponentProps<typeof TabsPrimi
     <TabsPrimitive.Tab
       data-slot="tabs-tab"
       className={cn(
-        'flex h-11 cursor-pointer items-center gap-2 whitespace-nowrap px-3 text-sm font-semibold text-white/50 outline-none transition-colors',
-        'hover:text-white data-[active]:text-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary',
+        'flex h-11 cursor-pointer items-center gap-2 whitespace-nowrap px-3 text-sm font-semibold text-foreground/70 outline-none transition-colors',
+        'hover:text-foreground data-[active]:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary',
         className
       )}
       {...props}

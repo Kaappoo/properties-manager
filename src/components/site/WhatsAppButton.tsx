@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { createPortal } from 'react-dom';
 import { X, ChevronRight } from 'lucide-react';
 import { formatPhone, whatsappLink, type WhatsappContact } from '@/lib/site/settings';
@@ -15,6 +16,11 @@ type Props = {
   label?: string;
   variant?: 'solid' | 'outline' | 'floating' | 'link';
   className?: string;
+  /**
+   * Rendered instead when no WhatsApp contact is configured, so the call to
+   * action never silently disappears (e.g. scroll to the lead form).
+   */
+  fallback?: { href: string; label: string; className?: string };
 };
 
 const WA_GREEN = 'bg-[#25D366] hover:bg-[#1ebe5b] text-white';
@@ -32,6 +38,7 @@ export default function WhatsAppButton({
   label = 'Falar no WhatsApp',
   variant = 'solid',
   className,
+  fallback,
 }: Props) {
   const [open, setOpen] = useState(false);
 
@@ -42,7 +49,21 @@ export default function WhatsAppButton({
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  if (contacts.length === 0) return null;
+  if (contacts.length === 0) {
+    if (!fallback) return null;
+    return (
+      <Link
+        href={fallback.href}
+        className={cn(
+          'inline-flex items-center justify-center gap-2 h-12 px-6 rounded-[var(--radius)] font-semibold border border-current transition-opacity hover:opacity-80',
+          className,
+          fallback.className,
+        )}
+      >
+        {fallback.label}
+      </Link>
+    );
+  }
 
   const base =
     variant === 'floating'
@@ -115,7 +136,7 @@ export default function WhatsAppButton({
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="p-1 text-muted-foreground hover:text-foreground"
+                  className="-m-1.5 p-2.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
                   aria-label="Fechar"
                 >
                   <X className="w-5 h-5" />

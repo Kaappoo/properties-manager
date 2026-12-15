@@ -6,13 +6,25 @@ import { CheckCircle2, Loader2, Send } from 'lucide-react';
 import { submitLead, type LeadFormState } from '@/app/(site)/actions';
 import { trackLeadSubmit } from './trackEvent';
 
+// 16px text on phones: smaller inputs make iOS Safari zoom in on focus.
 const inputCls =
-  'w-full h-11 rounded-[var(--radius)] border border-border bg-background text-foreground px-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary';
+  'w-full h-12 sm:h-11 rounded-[var(--radius)] border border-border bg-background text-foreground px-3 text-base sm:text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary aria-[invalid=true]:border-red-500';
+const labelCls = 'block text-sm font-medium mb-1.5';
+const errorCls = 'text-sm text-red-500 mt-1.5';
 
 export default function LeadForm({ propertyId, defaultMessage = '' }: { propertyId?: string; defaultMessage?: string }) {
   const [state, action, pending] = useActionState<LeadFormState, FormData>(submitLead, null);
   const pathname = usePathname();
   const tracked = useRef(false);
+
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // Send the visitor straight to the first field that needs fixing.
+  useEffect(() => {
+    if (state && !state.ok && state.errors) {
+      formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    }
+  }, [state]);
 
   useEffect(() => {
     if (state?.ok && !tracked.current) {
@@ -23,7 +35,7 @@ export default function LeadForm({ propertyId, defaultMessage = '' }: { property
 
   if (state?.ok) {
     return (
-      <div className="rounded-[var(--radius)] border border-border bg-card p-6 text-center">
+      <div role="status" className="rounded-[var(--radius)] border border-border bg-card p-6 text-center">
         <CheckCircle2 className="w-10 h-10 text-[#25D366] mx-auto mb-3" />
         <p className="font-semibold">{state.message}</p>
       </div>
@@ -31,8 +43,9 @@ export default function LeadForm({ propertyId, defaultMessage = '' }: { property
   }
 
   const e = state?.errors ?? {};
+  const v = state?.values ?? {};
   return (
-    <form action={action} className="space-y-3" noValidate>
+    <form ref={formRef} action={action} className="space-y-4" noValidate>
       <input type="hidden" name="propertyId" value={propertyId ?? ''} />
       <input type="hidden" name="source" value={pathname} />
       <div className="hidden" aria-hidden="true">
@@ -41,43 +54,49 @@ export default function LeadForm({ propertyId, defaultMessage = '' }: { property
         </label>
       </div>
       <div>
-        <label htmlFor="lf-name" className="sr-only">Nome</label>
-        <input id="lf-name" name="name" required placeholder="Seu nome" autoComplete="name" className={inputCls} aria-invalid={!!e.name} />
-        {e.name && <p className="text-xs text-red-500 mt-1">{e.name}</p>}
+        <label htmlFor="lf-name" className={labelCls}>Nome</label>
+        <input id="lf-name" name="name" defaultValue={v.name} required placeholder="Como podemos te chamar?" autoComplete="name" className={inputCls} aria-invalid={!!e.name} aria-describedby={e.name ? 'lf-name-error' : undefined} />
+        {e.name && <p id="lf-name-error" className={errorCls}>{e.name}</p>}
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="lf-phone" className="sr-only">Telefone / WhatsApp</label>
-          <input id="lf-phone" name="phone" required type="tel" inputMode="tel" placeholder="WhatsApp com DDD" autoComplete="tel" className={inputCls} aria-invalid={!!e.phone} />
-          {e.phone && <p className="text-xs text-red-500 mt-1">{e.phone}</p>}
+          <label htmlFor="lf-phone" className={labelCls}>WhatsApp ou telefone</label>
+          <input id="lf-phone" name="phone" defaultValue={v.phone} required type="tel" inputMode="tel" placeholder="(19) 99999-9999" autoComplete="tel" className={inputCls} aria-invalid={!!e.phone} aria-describedby={e.phone ? 'lf-phone-error' : undefined} />
+          {e.phone && <p id="lf-phone-error" className={errorCls}>{e.phone}</p>}
         </div>
         <div>
-          <label htmlFor="lf-email" className="sr-only">E-mail</label>
-          <input id="lf-email" name="email" type="email" placeholder="E-mail (opcional)" autoComplete="email" className={inputCls} aria-invalid={!!e.email} />
-          {e.email && <p className="text-xs text-red-500 mt-1">{e.email}</p>}
+          <label htmlFor="lf-email" className={labelCls}>
+            E-mail <span className="font-normal text-muted-foreground">(opcional)</span>
+          </label>
+          <input id="lf-email" name="email" defaultValue={v.email} type="email" inputMode="email" placeholder="voce@email.com" autoComplete="email" className={inputCls} aria-invalid={!!e.email} aria-describedby={e.email ? 'lf-email-error' : undefined} />
+          {e.email && <p id="lf-email-error" className={errorCls}>{e.email}</p>}
         </div>
       </div>
       <div>
-        <label htmlFor="lf-message" className="sr-only">Mensagem</label>
+        <label htmlFor="lf-message" className={labelCls}>Mensagem</label>
         <textarea
           id="lf-message"
           name="message"
           rows={4}
-          defaultValue={defaultMessage}
+          defaultValue={v.message ?? defaultMessage}
           placeholder="Como podemos ajudar?"
           className={`${inputCls} h-auto py-2.5 resize-none`}
         />
       </div>
-      {state && !state.ok && <p className="text-sm text-red-500">{state.message}</p>}
+      {state && !state.ok && (
+        <p role="alert" className="text-sm text-red-500">
+          {state.message}
+        </p>
+      )}
       <button
         type="submit"
         disabled={pending}
-        className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-[var(--radius)] bg-primary text-primary-foreground font-semibold hover:bg-primary-strong transition-colors disabled:opacity-60"
+        className="w-full h-12 inline-flex items-center justify-center gap-2 rounded-[var(--radius)] bg-primary text-primary-foreground font-semibold hover:bg-primary-strong transition-colors disabled:opacity-60"
       >
         {pending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
         Enviar mensagem
       </button>
-      <p className="text-[11px] text-muted-foreground text-center">Seus dados são usados apenas para retornarmos o contato.</p>
+      <p className="text-xs text-muted-foreground text-center">Seus dados são usados apenas para retornarmos o contato.</p>
     </form>
   );
 }

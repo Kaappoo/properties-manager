@@ -35,7 +35,7 @@ function Hero({ section, data }: { section: SiteSection; data: HomeData }) {
     <section className="relative isolate overflow-hidden">
       {image ? (
         <>
-          <Image src={image} alt="" fill priority sizes="100vw" className="object-cover -z-20" />
+          <Image src={image} alt="" fill preload sizes="100vw" className="object-cover -z-20" />
           <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/70 via-black/50 to-black/70" />
         </>
       ) : (
@@ -52,7 +52,11 @@ function Hero({ section, data }: { section: SiteSection; data: HomeData }) {
             >
               Ver imóveis <ArrowRight className="w-4 h-4" />
             </Link>
-            <WhatsAppButton contacts={settings.whatsapp.contacts} message={settings.whatsapp.defaultMessage} />
+            <WhatsAppButton
+              contacts={settings.whatsapp.contacts}
+              message={settings.whatsapp.defaultMessage}
+              fallback={{ href: contactHref(settings), label: 'Fale com um corretor' }}
+            />
           </div>
         </div>
         <div className="mt-10 max-w-4xl rounded-[var(--radius)] bg-card text-card-foreground p-3 shadow-xl border border-border">
@@ -77,7 +81,7 @@ function PropertiesSection({ section, data, mode }: { section: SiteSection; data
     <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 md:py-20">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <SectionHeading title={section.title} subtitle={section.subtitle} />
-        <Link href="/imoveis" className="mb-10 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline shrink-0">
+        <Link href="/imoveis" className="-mt-6 mb-8 sm:mt-0 sm:mb-10 inline-flex items-center gap-1 min-h-11 self-start sm:self-auto text-sm font-semibold text-primary hover:underline shrink-0">
           Ver todos <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
@@ -160,7 +164,13 @@ function Testimonials({ section, settings }: { section: SiteSection; settings: S
   );
 }
 
+/** The home page's own contact section when it's on, else the contact page. */
+function contactHref(settings: SiteSettings) {
+  return settings.sections.some((s) => s.type === 'contact' && s.enabled) ? '#contato' : '/contato';
+}
+
 function Cta({ section, settings }: { section: SiteSection; settings: SiteSettings }) {
+  // A WhatsApp call-out by definition (its copy talks about WhatsApp): skip it without contacts.
   if (settings.whatsapp.contacts.length === 0) return null;
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
@@ -169,7 +179,11 @@ function Cta({ section, settings }: { section: SiteSection; settings: SiteSettin
           <h2 className="font-heading text-2xl md:text-3xl font-bold">{section.title}</h2>
           {section.subtitle && <p className="mt-2 opacity-85">{section.subtitle}</p>}
         </div>
-        <WhatsAppButton contacts={settings.whatsapp.contacts} message={settings.whatsapp.defaultMessage} className="shrink-0" />
+        <WhatsAppButton
+          contacts={settings.whatsapp.contacts}
+          message={settings.whatsapp.defaultMessage}
+          className="shrink-0"
+        />
       </div>
     </section>
   );

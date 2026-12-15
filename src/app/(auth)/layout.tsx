@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { headers } from 'next/headers';
 import Provider from '@/lib/trpc/Provider';
-import TenantStyle from '@/components/tenant/TenantStyle';
 import { getTenantFromHeaders } from '@/lib/tenant';
+import { getBrand } from '@/lib/site/brand';
 
 export async function generateMetadata(): Promise<Metadata> {
   const tenant = getTenantFromHeaders(await headers());
@@ -14,12 +14,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
-  const tenant = getTenantFromHeaders(await headers());
+  const brand = await getBrand();
   // Suspense: the login page reads search params (?from=, ?registered=).
   return (
-    <Provider tenant={tenant}>
-      <TenantStyle tenant={tenant} />
-      <Suspense>{children}</Suspense>
+    <Provider tenant={brand.tenant}>
+      <style dangerouslySetInnerHTML={{ __html: brand.css }} />
+      <div className="brand-admin min-h-screen bg-background text-foreground" data-mode={brand.mode} data-font={brand.settings.theme.font}>
+        <Suspense>{children}</Suspense>
+      </div>
     </Provider>
   );
 }

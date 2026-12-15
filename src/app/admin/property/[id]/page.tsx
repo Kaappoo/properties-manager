@@ -7,6 +7,16 @@ import BrokerActions from './BrokerActions';
 import ShareButton from './ShareButton';
 import { headers } from 'next/headers';
 import { getTenantFromHeaders } from '@/lib/tenant';
+import { siteUrl } from '@/lib/site/url';
+import { propertyPath } from '@/lib/site/format';
+
+const brDate = (d: Date | string) =>
+  new Date(d).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+
+const brl = (n: number) =>
+  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
+
+const chip = 'px-3 py-1 rounded-full border text-xs font-semibold';
 
 export default async function PropertyDetails({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -19,180 +29,170 @@ export default async function PropertyDetails({ params }: { params: Promise<{ id
     notFound();
   }
 
-  const formattedPrice = new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  }).format(property.price);
+  const isRent = property.type === 'Aluguel';
+  const publicUrl = await siteUrl(propertyPath(property));
 
   return (
-    <div className="p-8 pb-32 max-w-7xl mx-auto">
-      {/* Breadcrumbs / Actions Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-        <Link href="/admin" className="flex items-center gap-2 text-white/40 hover:text-white transition-all text-sm">
-          <ArrowLeft className="w-4 h-4" />
-          Voltar para a Listagem
+    <div className="px-4 py-5 md:p-8 pb-24 md:pb-32 max-w-7xl mx-auto">
+      {/* Breadcrumbs / status */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 md:mb-8">
+        <Link href="/admin" className="inline-flex h-11 md:h-auto items-center gap-2 text-foreground/70 hover:text-foreground transition-colors text-sm self-start">
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+          Voltar para imóveis
         </Link>
         <div className="flex flex-wrap items-center gap-2">
-          {property.soldAt && <span className="px-3 py-1 rounded-full bg-red-500/10 text-red-500 border border-red-500/20 text-[10px] font-bold uppercase tracking-wider">Vendido em {new Date(property.soldAt).toLocaleDateString()}</span>}
-          {property.deactivatedAt && <span className="px-3 py-1 rounded-full bg-orange-500/10 text-orange-500 border border-orange-500/20 text-[10px] font-bold uppercase tracking-wider">Desativado em {new Date(property.deactivatedAt).toLocaleDateString()}</span>}
-          <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${property.condition === 'Novo' ? 'bg-primary/10 text-primary border border-primary/20' : property.condition === 'Na planta' ? 'bg-amber-400/10 text-amber-400 border border-amber-400/20' : 'bg-emerald-400/10 text-emerald-400 border border-emerald-400/20'}`}>
+          {property.soldAt && <span className={`${chip} bg-red-500/10 text-red-800 dark:text-red-300 border-red-500/25`}>Vendido em {brDate(property.soldAt)}</span>}
+          {property.deactivatedAt && <span className={`${chip} bg-orange-500/10 text-orange-800 dark:text-orange-300 border-orange-500/25`}>Desativado em {brDate(property.deactivatedAt)}</span>}
+          <span className={`${chip} ${property.condition === 'Novo' ? 'bg-primary/10 text-primary-ink border-primary/25' : property.condition === 'Na planta' ? 'bg-amber-400/10 text-amber-800 dark:text-amber-300 border-amber-400/25' : 'bg-emerald-400/10 text-emerald-800 dark:text-emerald-300 border-emerald-400/25'}`}>
             {property.condition}
           </span>
-          <span className="px-3 py-1 rounded-full bg-white/5 border border-white/5 text-[10px] font-bold text-white/60 uppercase tracking-wider">
-            {property.type}
-          </span>
-
-          <span className="px-3 py-1 rounded-full bg-white/5 border border-white/5 text-[10px] font-bold text-white/40 uppercase tracking-wider">
-            ID: {property.id.slice(0, 8)}
-          </span>
-
+          <span className={`${chip} bg-foreground/5 border-border text-foreground/70`}>{property.type}</span>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Left Column: Visuals & Main Info */}
-        <div className="lg:col-span-8 space-y-8">
+      {/*
+        Below lg the two columns collapse (display: contents) so their blocks can be
+        reordered: image, title, price + actions, then the long details.
+      */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-8">
+        <div className="contents lg:block lg:col-span-8 lg:space-y-8">
           {/* Main Image */}
-          <div className="bg-white/[0.02] border border-white/5 rounded-3xl overflow-hidden aspect-[16/9] relative group">
+          <div className="order-1 bg-foreground/[0.02] border border-border rounded-2xl lg:rounded-3xl overflow-hidden aspect-[16/9] relative group">
             {property.image ? (
               <Image
                 src={property.image}
                 alt={property.title}
                 fill
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                sizes="(min-width: 1280px) 820px, (min-width: 1024px) 60vw, 100vw"
+                loading="eager"
+                fetchPriority="high"
+                className="object-cover transition-transform duration-700 group-hover:scale-105"
               />
             ) : (
-              <div className="w-full h-full bg-white/5 flex flex-col items-center justify-center text-white/20">
-                <Building className="w-16 h-16 mb-3 text-white/10" />
-                <span className="text-sm font-medium uppercase tracking-wider">Sem Imagem Cadastrada</span>
+              <div className="w-full h-full bg-foreground/5 flex flex-col items-center justify-center text-foreground/60">
+                <Building className="w-12 h-12 mb-3 text-foreground/30" aria-hidden="true" />
+                <span className="text-sm font-medium">Sem foto cadastrada</span>
               </div>
             )}
           </div>
 
-          {/* Title & Stats Card */}
-          <div className="bg-white/[0.02] border border-white/5 rounded-3xl p-8">
-            <h1 className="text-4xl font-bold text-white mb-4 tracking-tight">{property.title}</h1>
-            <p className="text-white/40 flex items-center gap-2 mb-8 text-lg">
-              <MapPin className="w-5 h-5" />
-              {property.address}
-            </p>
+          {/* Title & Stats */}
+          <div className="contents lg:block bg-foreground/[0.02] lg:border border-border rounded-3xl lg:p-8">
+            <div className="order-2">
+              <h1 className="text-2xl md:text-4xl font-bold text-foreground mb-2 md:mb-4 tracking-tight text-balance">{property.title}</h1>
+              <p className="text-foreground/70 flex items-start gap-2 md:text-lg">
+                <MapPin className="w-4 h-4 md:w-5 md:h-5 mt-1 shrink-0" aria-hidden="true" />
+                {property.address}
+              </p>
+            </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            <ul className="order-4 grid grid-cols-3 md:grid-cols-5 gap-2 md:gap-4 lg:mt-8">
               {[
                 { icon: Bed, label: 'Quartos', value: property.bedrooms },
                 { icon: Bath, label: 'Banheiros', value: property.bathrooms },
                 { icon: CarFront, label: 'Vagas', value: property.parkingSpots },
                 { icon: Maximize, label: 'Área', value: `${property.area}m²` },
                 ...(property.floor ? [{ icon: Layers, label: 'Andar', value: `${property.floor}º` }] : []),
-              ].map((stat, i) => (
-                <div key={i} className="bg-white/5 border border-white/5 rounded-2xl p-4 flex flex-col items-center">
-                  <stat.icon className="w-5 h-5 text-primary mb-2" />
-                  <span className="text-lg font-bold text-white">{stat.value}</span>
-                  <span className="text-[10px] text-white/30 uppercase font-semibold">{stat.label}</span>
-                </div>
+              ].map((stat) => (
+                <li key={stat.label} className="bg-foreground/5 border border-border rounded-2xl p-3 md:p-4 flex flex-col items-center">
+                  <stat.icon className="w-5 h-5 text-primary-ink mb-1.5 md:mb-2" aria-hidden="true" />
+                  <span className="text-lg font-bold text-foreground">{stat.value}</span>
+                  <span className="text-xs text-foreground/70 font-medium">{stat.label}</span>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
 
-          {/* Description Section */}
-          <div className="bg-white/[0.02] border border-white/5 rounded-3xl p-8">
-            <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-3">
-              <div className="w-1.5 h-6 bg-primary rounded-full" />
-              Descrição do Imóvel
-            </h2>
-            <p className="text-white/60 leading-relaxed whitespace-pre-wrap">
-              {property.description}
-            </p>
-          </div>
+          {/* Description */}
+          <section className="order-5 bg-foreground/[0.02] border border-border rounded-2xl lg:rounded-3xl p-5 md:p-8">
+            <h2 className="text-lg md:text-xl font-bold text-foreground mb-4 md:mb-6">Descrição do imóvel</h2>
+            <p className="text-foreground/80 leading-relaxed whitespace-pre-wrap max-w-[70ch]">{property.description}</p>
+          </section>
 
-          {/* Highlights Section */}
-          <div className="bg-white/[0.02] border border-white/5 rounded-3xl p-8">
-            <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-3">
-              <div className="w-1.5 h-6 bg-emerald-400 rounded-full" />
-              Destaques e Comodidades
-            </h2>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {property.highlights && property.highlights.length > 0 ? (
-                property.highlights.map((item: string, idx: number) => (
-                  <div key={idx} className="flex items-center gap-3 bg-white/5 p-4 rounded-2xl border border-white/5">
-                    <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span className="text-sm text-white/80">{item}</span>
-                  </div>
-                ))
-              ) : (
-                <p className="text-white/20 italic text-sm col-span-full">Nenhum destaque cadastrado.</p>
-              )}
-            </div>
-          </div>
+          {/* Highlights */}
+          <section className="order-6 bg-foreground/[0.02] border border-border rounded-2xl lg:rounded-3xl p-5 md:p-8">
+            <h2 className="text-lg md:text-xl font-bold text-foreground mb-4 md:mb-6">Destaques e comodidades</h2>
+            {property.highlights && property.highlights.length > 0 ? (
+              <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+                {property.highlights.map((item: string, idx: number) => (
+                  <li key={idx} className="flex items-center gap-3 bg-foreground/5 p-4 rounded-2xl border border-border">
+                    <CheckCircle className="w-4 h-4 text-emerald-800 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                    <span className="text-sm text-foreground/80">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-foreground/70 text-sm">Nenhum destaque cadastrado.</p>
+            )}
+          </section>
         </div>
 
-        {/* Right Column: Financials & Admin */}
-        <div className="lg:col-span-4 space-y-6">
-          <div className="bg-white/[0.03] border border-white/10 rounded-3xl p-6 sticky top-8 shadow-2xl">
-            <p className="text-white/40 text-xs font-semibold uppercase tracking-widest mb-2">Valor de Mercado</p>
-            <div className="text-4xl font-black text-white mb-1 tracking-tighter">
-              {formattedPrice}
-            </div>
-            {property.type === 'Aluguel' && <p className="text-sm text-white/30 mb-6">valor mensal total</p>}
+        {/* Price & actions: right column on desktop, right after the title on mobile */}
+        <aside aria-label="Preço e ações" className="order-3 lg:col-span-4 lg:self-start lg:sticky lg:top-8">
+          <div className="bg-foreground/[0.03] border border-border rounded-2xl lg:rounded-3xl p-5 md:p-6 shadow-2xl">
+            <p className="text-foreground/70 text-xs font-semibold uppercase tracking-widest mb-1">
+              {isRent ? 'Aluguel mensal' : 'Valor de venda'}
+            </p>
+            <p className="text-3xl md:text-4xl font-black text-foreground tracking-tight tabular-nums">{brl(property.price)}</p>
 
             {property.condoFee ? (
-              <div className="mt-4 bg-white/5 p-4 rounded-2xl border border-white/5 flex items-center justify-between">
-                <span className="text-white/40 text-xs font-semibold uppercase tracking-wider">Condomínio</span>
-                <span className="text-white font-bold text-lg">
-                  {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(property.condoFee)}
-                </span>
-              </div>
+              <p className="mt-2 text-sm text-foreground/70">
+                Condomínio <span className="font-semibold text-foreground tabular-nums">{brl(property.condoFee)}</span>
+              </p>
             ) : null}
 
-            <div className="space-y-3 mt-8">
-              <ShareButton propertyId={property.id} />
-            </div>
-
-            <div className="mt-8 pt-8 border-t border-white/5 space-y-4">
-              {property.company && (
-                <div className="bg-white/5 p-4 rounded-2xl border border-white/5 mb-6">
-                  <p className="text-[10px] text-white/30 font-bold uppercase tracking-widest mb-3">Construtora Parceira</p>
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-black/40 flex items-center justify-center overflow-hidden border border-white/10 shrink-0">
-                      {property.company.logo ? (
-                        <Image src={property.company.logo} alt={property.company.name} width={40} height={40} className="w-full h-full object-contain p-1" />
-                      ) : (
-                        <Building className="w-5 h-5 text-white/20" />
-                      )}
+            <div className="mt-6">
+              <BrokerActions
+                propertyId={property.id}
+                isSold={!!property.soldAt}
+                isDeactivated={!!property.deactivatedAt}
+                secondary={<ShareButton url={publicUrl} title={property.title} />}
+              >
+                <div className="pt-6 border-t border-border space-y-4">
+                  {property.company && (
+                    <div className="bg-foreground/5 p-4 rounded-2xl border border-border">
+                      <p className="text-xs text-foreground/70 font-semibold mb-3">Construtora parceira</p>
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-lg bg-card flex items-center justify-center overflow-hidden border border-border shrink-0">
+                          {property.company.logo ? (
+                            <Image src={property.company.logo} alt="" width={40} height={40} className="w-full h-full object-contain p-1" />
+                          ) : (
+                            <Building className="w-5 h-5 text-foreground/40" aria-hidden="true" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-foreground truncate">{property.company.name}</p>
+                          {property.company.website && (
+                            <a href={property.company.website} target="_blank" rel="noopener" className="text-xs text-primary-ink hover:underline inline-flex items-center gap-1">
+                              Site da construtora <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                            </a>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold text-white truncate">{property.company.name}</p>
-                      {property.company.website && (
-                        <a href={property.company.website} target="_blank" rel="noopener" className="text-[10px] text-primary hover:underline flex items-center gap-1">
-                          Website Oficial <ArrowUpRight className="w-2.5 h-2.5" />
-                        </a>
-                      )}
+                  )}
+
+                  <dl className="space-y-3 text-sm">
+                    <div className="flex items-center justify-between gap-3">
+                      <dt className="text-foreground/70 flex items-center gap-2"><Calendar className="w-4 h-4" aria-hidden="true" /> Data de cadastro</dt>
+                      <dd className="text-foreground font-medium">{brDate(property.createdAt)}</dd>
                     </div>
-                  </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <dt className="text-foreground/70 flex items-center gap-2"><Hash className="w-4 h-4" aria-hidden="true" /> Código interno</dt>
+                      <dd className="text-foreground font-mono">{property.id.slice(0, 8).toUpperCase()}</dd>
+                    </div>
+                    {property.addedByName && (
+                      <div className="flex items-center justify-between gap-3">
+                        <dt className="text-foreground/70 flex items-center gap-2"><User className="w-4 h-4" aria-hidden="true" /> Adicionado por</dt>
+                        <dd className="text-foreground font-medium truncate">{property.addedByName}</dd>
+                      </div>
+                    )}
+                  </dl>
                 </div>
-              )}
-
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-white/30 flex items-center gap-2"><Calendar className="w-3.5 h-3.5" /> Data de Cadastro</span>
-                <span className="text-white/60 font-medium">{new Date().toLocaleDateString()}</span>
-              </div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-white/30 flex items-center gap-2"><Hash className="w-3.5 h-3.5" /> Código Interno</span>
-                <span className="text-white/60 font-mono">{property.id.slice(0, 8).toUpperCase()}</span>
-              </div>
-              {property.addedByName && (
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-white/30 flex items-center gap-2"><User className="w-3.5 h-3.5" /> Adicionado por</span>
-                  <span className="text-white/60 font-medium">{property.addedByName}</span>
-                </div>
-              )}
-            </div>
-
-            <div className="mt-8">
-              <BrokerActions propertyId={property.id} isSold={!!property.soldAt} />
+              </BrokerActions>
             </div>
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   );

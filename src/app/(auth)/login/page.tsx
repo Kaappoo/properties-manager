@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { signIn } from 'next-auth/react';
-import { LogIn, Mail, Lock, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { Mail, Lock, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,7 +19,8 @@ export default function LoginPage() {
 
   const registered = searchParams.get('registered') === 'true';
   const tenant = useTenant();
-  const brandName = tenant?.name || 'Lumina';
+  const brandName = tenant?.name || 'Painel';
+  const brandLogo = tenant?.logoShort || brandName.charAt(0);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -52,59 +53,73 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-6">
+    <main className="min-h-dvh flex items-center justify-center bg-background px-4 py-8 sm:p-6">
       <div className="w-full max-w-md">
-        <Card className="border-white/5 bg-black/40 backdrop-blur-xl relative overflow-hidden group">
-          <div className="absolute -top-24 -left-24 w-48 h-48 bg-primary/10 rounded-full blur-3xl group-hover:bg-primary/20 transition-all duration-700" />
-          
-          <CardHeader className="relative z-10 text-center">
-            <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-primary/20">
-              <LogIn className="w-8 h-8 text-primary" />
-            </div>
-            <CardTitle className="text-2xl font-bold text-white">{brandName}</CardTitle>
-            <CardDescription className="text-white/50">Identifique-se para acessar o painel.</CardDescription>
+        <Card className="border-border bg-card">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-3 text-2xl font-bold font-heading text-foreground">
+              {tenant?.logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- the agency's logo, any host
+                <img src={tenant.logoUrl} alt={brandName} className="h-10 w-auto max-w-[14rem] object-contain" />
+              ) : (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="flex h-9 min-w-9 shrink-0 items-center justify-center rounded-[var(--radius)] bg-primary px-1.5 text-sm font-bold text-primary-foreground"
+                  >
+                    {brandLogo}
+                  </span>
+                  <span>{brandName}</span>
+                </>
+              )}
+            </CardTitle>
+            <CardDescription className="text-foreground/70">Entre para acessar o painel de imóveis.</CardDescription>
           </CardHeader>
 
-          <CardContent className="relative z-10">
+          <CardContent>
             {registered && (
-              <div className="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-400 text-sm flex items-center gap-3">
-                <CheckCircle2 className="w-5 h-5 shrink-0" />
+              <div role="status" className="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-800 dark:text-emerald-300 text-sm flex items-center gap-3">
+                <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
                 Conta criada com sucesso! Faça login agora.
               </div>
             )}
 
             {error && (
-              <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-sm text-center">
+              <div role="alert" className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-800 dark:text-red-300 text-sm flex items-center gap-3">
+                <AlertCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
                 {error}
               </div>
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email" className="ml-1">E-mail</Label>
+                <Label htmlFor="email">E-mail</Label>
                 <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30 z-10" />
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/60 z-10 pointer-events-none" aria-hidden="true" />
                   <Input
                     id="email"
                     name="email"
                     type="email"
+                    autoComplete="email"
+                    autoCapitalize="none"
+                    spellCheck={false}
                     required
-                    placeholder={`corretor@${brandName.toLowerCase().replace(/\s+/g, '')}.com`}
+                    placeholder={`corretor@${brandName.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '')}.com.br`}
                     className="pl-12"
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password" className="ml-1">Senha</Label>
+                <Label htmlFor="password">Senha</Label>
                 <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30 z-10" />
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/60 z-10 pointer-events-none" aria-hidden="true" />
                   <Input
                     id="password"
                     name="password"
                     type="password"
+                    autoComplete="current-password"
                     required
-                    placeholder="••••••••"
                     className="pl-12"
                   />
                 </div>
@@ -113,26 +128,27 @@ export default function LoginPage() {
               <Button
                 type="submit"
                 disabled={loading}
+                size="lg"
                 className="w-full group/btn"
               >
-                {loading ? 'Entrando...' : (
+                {loading ? 'Entrando…' : (
                   <>
-                    Acessar Painel
-                    <ArrowRight className="w-4 h-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
+                    Entrar
+                    <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" aria-hidden="true" />
                   </>
                 )}
               </Button>
             </form>
 
-            <div className="mt-8 text-center text-sm text-white/40">
+            <div className="mt-8 text-center text-sm text-foreground/70">
               Ainda não tem acesso?{' '}
-              <Link href="/register" className="text-primary hover:underline font-medium">
-                Solicitar Registro
+              <Link href="/register" className="inline-flex min-h-11 md:min-h-0 items-center text-primary-ink underline-offset-4 hover:underline font-medium">
+                Solicitar registro
               </Link>
             </div>
           </CardContent>
         </Card>
       </div>
-    </div>
+    </main>
   );
 }

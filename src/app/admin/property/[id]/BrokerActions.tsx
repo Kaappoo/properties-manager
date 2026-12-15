@@ -1,23 +1,35 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { trpc } from '@/lib/trpc/client';
-import { Edit, Trash2, Loader2, BadgeCheck, PowerOff } from 'lucide-react';
+import { Pencil, Trash2, Loader2, BadgeCheck, PowerOff, CheckCircle2, AlertCircle, RotateCcw } from 'lucide-react';
 import Link from 'next/link';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 
 interface BrokerActionsProps {
   propertyId: string;
   isSold?: boolean;
+  isDeactivated?: boolean;
+  /** Rendered next to "Editar" (e.g. the share button). */
+  secondary?: ReactNode;
+  /** Rendered between the status actions and the delete action (e.g. property info). */
+  children?: ReactNode;
 }
 
-export default function BrokerActions({ propertyId, isSold }: BrokerActionsProps) {
-  const router = useRouter();
-  const [isDeleting, setIsDeleting] = useState(false);
+const dialogCls = 'bg-card border border-border text-foreground';
+const cancelBtn = <Button variant="outline" className="border-border bg-transparent text-foreground hover:bg-foreground/5" />;
 
+export default function BrokerActions({ propertyId, isSold, isDeactivated, secondary, children }: BrokerActionsProps) {
+  const router = useRouter();
   const utils = trpc.useUtils();
+
+  const [isSellOpen, setIsSellOpen] = useState(false);
+  const [isDeactivateOpen, setIsDeactivateOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const deleteProperty = trpc.property.delete.useMutation({
     onSuccess: () => {
@@ -25,163 +37,178 @@ export default function BrokerActions({ propertyId, isSold }: BrokerActionsProps
       router.push('/admin');
       router.refresh();
     },
-    onSettled: () => {
-      setIsDeleting(false);
-    }
+    onError: (err) => {
+      setIsDeleteOpen(false);
+      setError(`Não foi possível excluir o imóvel. Tente de novo. (${err.message})`);
+    },
   });
-
-  const handleDelete = async () => {
-    setIsDeleteOpen(true);
-  };
-
-  const confirmDelete = () => {
-    setIsDeleting(true);
-    deleteProperty.mutate({ id: propertyId });
-  };
-
-  const [isSellOpen, setIsSellOpen] = useState(false);
-  const [isDeactivateOpen, setIsDeactivateOpen] = useState(false);
-  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   const updateProperty = trpc.property.update.useMutation({
-    onSuccess: async () => {
-      await utils.property.list.refetch();
-      await utils.property.getById.refetch({ id: propertyId });
-      router.refresh();
+    onSuccess: (_data, vars) => {
+      utils.property.list.invalidate();
+      utils.property.getById.invalidate({ id: propertyId });
       setIsSellOpen(false);
       setIsDeactivateOpen(false);
-      router.push('/admin');
+      setError(null);
+      setNotice(
+        vars.data.soldAt
+          ? 'Imóvel marcado como vendido. Ele saiu da lista de imóveis ativos.'
+          : vars.data.deactivatedAt
+            ? 'Imóvel desativado. Ele saiu da lista de imóveis ativos e do site.'
+            : 'Imóvel reativado. Ele voltou para a lista de imóveis ativos e para o site.',
+      );
+      // Stay here: the server component re-renders with the new status chips.
+      router.refresh();
     },
     onError: (err) => {
-      alert("Erro ao atualizar imóvel: " + err.message);
-      console.error(err);
-    }
+      setIsSellOpen(false);
+      setIsDeactivateOpen(false);
+      setError(`Não foi possível atualizar o imóvel. Tente de novo. (${err.message})`);
+    },
   });
 
-  const handleSell = () => {
-    updateProperty.mutate({ id: propertyId, data: { soldAt: new Date() } });
-  };
-
-  const handleDeactivate = () => {
-    updateProperty.mutate({ id: propertyId, data: { deactivatedAt: new Date() } });
-  };
+  const statusBtn =
+    'flex h-11 items-center justify-center gap-2 rounded-lg border text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
   return (
-    <div className="pt-8 border-t border-white/10">
-      <h3 className="text-sm font-semibold text-white/40 uppercase tracking-wider mb-4">Painel do Corretor</h3>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-        <Link 
-          href={`/admin/cadastro/${propertyId}`}
-          className="flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 text-white py-3 rounded-lg border border-white/10 transition-all text-sm"
+    <div className="space-y-6">
+      {(notice || error) && (
+        <div
+          role={error ? 'alert' : 'status'}
+          className={`flex items-start gap-3 rounded-xl border p-4 text-sm ${
+            error ? 'border-red-500/30 bg-red-500/10 text-red-800 dark:text-red-300' : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
+          }`}
         >
-          <Edit className="w-4 h-4" />
-          Editar
+          {error ? <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> : <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />}
+          <p>{error ?? notice}</p>
+        </div>
+      )}
+
+      {/* Primary */}
+      <div className="grid grid-cols-1 gap-3">
+        <Link href={`/admin/cadastro/${propertyId}`} className={buttonVariants({ size: 'lg', className: 'w-full' })}>
+          <Pencil className="w-4 h-4" aria-hidden="true" />
+          Editar imóvel
         </Link>
-        <button 
-          onClick={handleDelete}
-          disabled={isDeleting}
-          className="flex items-center justify-center gap-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 py-3 rounded-lg border border-red-500/20 transition-all text-sm disabled:opacity-50"
+        {secondary}
+      </div>
+
+      {/* Undo a sale or deactivation */}
+      {(isSold || isDeactivated) && (
+        <button
+          type="button"
+          onClick={() => updateProperty.mutate({ id: propertyId, data: { soldAt: null, deactivatedAt: null } })}
+          disabled={updateProperty.isPending}
+          className={`${statusBtn} w-full bg-foreground/5 hover:bg-foreground/10 text-foreground border-foreground/15 disabled:opacity-50`}
         >
-          {isDeleting ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
-          ) : (
-            <>
-              <Trash2 className="w-4 h-4" />
-              Excluir
-            </>
+          {updateProperty.isPending ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <RotateCcw className="w-4 h-4" aria-hidden="true" />}
+          Reativar imóvel
+        </button>
+      )}
+
+      {/* Status */}
+      {!isSold && !isDeactivated && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+          {!isSold && (
+            <button
+              type="button"
+              onClick={() => setIsSellOpen(true)}
+              className={`${statusBtn} bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border-emerald-500/25`}
+            >
+              <BadgeCheck className="w-4 h-4" aria-hidden="true" />
+              Marcar como vendido
+            </button>
           )}
-        </button>
-      </div>
+          {!isDeactivated && (
+            <button
+              type="button"
+              onClick={() => setIsDeactivateOpen(true)}
+              className={`${statusBtn} bg-orange-500/10 hover:bg-orange-500/20 text-orange-800 dark:text-orange-300 border-orange-500/25`}
+            >
+              <PowerOff className="w-4 h-4" aria-hidden="true" />
+              Desativar imóvel
+            </button>
+          )}
+        </div>
+      )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {!isSold && (
-          <button 
-            onClick={() => setIsSellOpen(true)}
-            className="flex items-center justify-center gap-2 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 py-3 rounded-lg border border-emerald-500/20 transition-all text-sm"
-          >
-            <BadgeCheck className="w-4 h-4" />
-            Marcar como Vendido
-          </button>
-        )}
-        <button 
-          onClick={() => setIsDeactivateOpen(true)}
-          className="flex items-center justify-center gap-2 bg-orange-500/10 hover:bg-orange-500/20 text-orange-400 py-3 rounded-lg border border-orange-500/20 transition-all text-sm"
+      {children}
+
+      {/* Danger zone: low emphasis, last */}
+      <div className="pt-4 border-t border-border">
+        <button
+          type="button"
+          onClick={() => setIsDeleteOpen(true)}
+          disabled={deleteProperty.isPending}
+          className="inline-flex h-11 md:h-9 items-center gap-2 rounded-lg px-2 -mx-2 text-sm text-red-800 dark:text-red-300/90 hover:text-red-800 dark:hover:text-red-300 hover:bg-red-500/10 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400"
         >
-          <PowerOff className="w-4 h-4" />
-          Desativar Imóvel
+          {deleteProperty.isPending ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Trash2 className="w-4 h-4" aria-hidden="true" />}
+          Excluir imóvel
         </button>
       </div>
 
-      {/* Modal Vendido */}
       <Dialog open={isSellOpen} onOpenChange={setIsSellOpen}>
-        <DialogContent className="bg-card border border-white/10 text-white data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:slide-in-from-bottom-10 duration-300">
+        <DialogContent className={dialogCls}>
           <DialogHeader>
             <DialogTitle>Marcar imóvel como vendido?</DialogTitle>
-            <DialogDescription className="text-white/60">
-              Isso atualizará o imóvel com a data de hoje. Ele não aparecerá mais nos resultados de busca padrão de imóveis ativos.
+            <DialogDescription className="text-foreground/70">
+              O imóvel recebe a data de hoje como data de venda e sai da lista de imóveis ativos.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="mt-4">
-            <DialogClose render={<Button variant="outline" className="border-white/10 bg-transparent text-white hover:bg-white/5" />}>
-              Cancelar
-            </DialogClose>
-            <Button 
-              onClick={handleSell} 
+            <DialogClose render={cancelBtn}>Cancelar</DialogClose>
+            <Button
+              onClick={() => updateProperty.mutate({ id: propertyId, data: { soldAt: new Date() } })}
               disabled={updateProperty.isPending}
-              className="bg-emerald-500 hover:bg-emerald-600 text-white"
+              className="bg-emerald-500 hover:bg-emerald-600 text-black"
             >
-              {updateProperty.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-              Confirmar Venda
+              {updateProperty.isPending ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : null}
+              Confirmar venda
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* Modal Desativar */}
       <Dialog open={isDeactivateOpen} onOpenChange={setIsDeactivateOpen}>
-        <DialogContent className="bg-card border border-white/10 text-white data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:slide-in-from-bottom-10 duration-300">
+        <DialogContent className={dialogCls}>
           <DialogHeader>
             <DialogTitle>Desativar imóvel?</DialogTitle>
-            <DialogDescription className="text-white/60">
-              Você está prestes a desativar este imóvel. Ele receberá a data de hoje e sairá da listagem principal.
+            <DialogDescription className="text-foreground/70">
+              O imóvel sai da lista de imóveis ativos e do site. Os dados continuam salvos.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="mt-4">
-            <DialogClose render={<Button variant="outline" className="border-white/10 bg-transparent text-white hover:bg-white/5" />}>
-              Cancelar
-            </DialogClose>
-            <Button 
-              onClick={handleDeactivate} 
+            <DialogClose render={cancelBtn}>Cancelar</DialogClose>
+            <Button
+              onClick={() => updateProperty.mutate({ id: propertyId, data: { deactivatedAt: new Date() } })}
               disabled={updateProperty.isPending}
-              className="bg-orange-500 hover:bg-orange-600 text-white"
+              className="bg-orange-500 hover:bg-orange-600 text-black"
             >
-              {updateProperty.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-              Confirmar Desativação
+              {updateProperty.isPending ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : null}
+              Confirmar desativação
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* Modal Excluir */}
       <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
-        <DialogContent className="bg-card border border-white/10 text-white data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:slide-in-from-bottom-10 duration-300">
+        <DialogContent className={dialogCls}>
           <DialogHeader>
-            <DialogTitle className="text-red-500">Excluir imóvel?</DialogTitle>
-            <DialogDescription className="text-white/60">
-              Tem certeza que deseja excluir este imóvel? Esta ação não pode ser desfeita e todos os dados serão perdidos.
+            <DialogTitle className="text-red-800 dark:text-red-400">Excluir imóvel?</DialogTitle>
+            <DialogDescription className="text-foreground/70">
+              Esta ação não pode ser desfeita: o imóvel e todos os dados dele são apagados. Se só quer tirar do ar, use
+              “Desativar imóvel”.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="mt-4">
-            <DialogClose render={<Button variant="outline" className="border-white/10 bg-transparent text-white hover:bg-white/5" />}>
-              Cancelar
-            </DialogClose>
-            <Button 
-              onClick={confirmDelete} 
-              disabled={isDeleting}
-              className="bg-red-500 hover:bg-red-600 text-white"
+            <DialogClose render={cancelBtn}>Cancelar</DialogClose>
+            <Button
+              onClick={() => deleteProperty.mutate({ id: propertyId })}
+              disabled={deleteProperty.isPending}
+              className="bg-red-500 hover:bg-red-600 text-foreground"
             >
-              {isDeleting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-              Confirmar Exclusão
+              {deleteProperty.isPending ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : null}
+              Excluir definitivamente
             </Button>
           </DialogFooter>
         </DialogContent>

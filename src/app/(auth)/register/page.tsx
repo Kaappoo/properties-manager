@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTenant } from '@/lib/tenant-context';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { trpc } from '@/lib/trpc/client';
@@ -11,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
 export default function RegisterPage() {
+  const tenant = useTenant();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -39,22 +41,20 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-6">
+    <div className="min-h-dvh flex items-center justify-center bg-background px-4 py-8 sm:p-6">
       <div className="w-full max-w-md">
-        <Card className="border-white/5 bg-black/40 backdrop-blur-xl relative overflow-hidden group">
-          <div className="absolute -top-24 -right-24 w-48 h-48 bg-primary/10 rounded-full blur-3xl group-hover:bg-primary/20 transition-all duration-700" />
-          
-          <CardHeader className="relative z-10 text-center">
-            <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-primary/20">
-              <UserPlus className="w-8 h-8 text-primary" />
-            </div>
-            <CardTitle className="text-2xl font-bold text-white">Criar Conta</CardTitle>
-            <CardDescription className="text-white/50">Entre para o time de corretores da Lumina.</CardDescription>
+        <Card className="border-border bg-card">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-3 text-2xl font-bold text-foreground">
+              <UserPlus className="w-6 h-6 text-primary-ink" aria-hidden="true" />
+              Criar conta
+            </CardTitle>
+            <CardDescription className="text-foreground/70">Entre para o time de corretores{tenant?.name ? ` da ${tenant.name}` : ''}.</CardDescription>
           </CardHeader>
 
-          <CardContent className="relative z-10">
+          <CardContent>
             {error && (
-              <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-sm text-center">
+              <div role="alert" className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-800 dark:text-red-300 text-sm text-center">
                 {error}
               </div>
             )}
@@ -63,11 +63,12 @@ export default function RegisterPage() {
               <div className="space-y-2">
                 <Label htmlFor="name" className="ml-1">Nome Completo</Label>
                 <div className="relative">
-                  <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30 z-10" />
+                  <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/60 z-10 pointer-events-none" aria-hidden="true" />
                   <Input
                     id="name"
                     name="name"
                     type="text"
+                    autoComplete="name"
                     required
                     placeholder="João Silva"
                     className="pl-12"
@@ -78,11 +79,14 @@ export default function RegisterPage() {
               <div className="space-y-2">
                 <Label htmlFor="email" className="ml-1">E-mail Corporativo</Label>
                 <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30 z-10" />
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/60 z-10 pointer-events-none" aria-hidden="true" />
                   <Input
                     id="email"
                     name="email"
                     type="email"
+                    autoComplete="email"
+                    autoCapitalize="none"
+                    spellCheck={false}
                     required
                     placeholder="joao@lumina.com"
                     className="pl-12"
@@ -93,13 +97,13 @@ export default function RegisterPage() {
               <div className="space-y-2">
                 <Label htmlFor="password" className="ml-1">Senha</Label>
                 <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30 z-10" />
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/60 z-10 pointer-events-none" aria-hidden="true" />
                   <Input
                     id="password"
                     name="password"
                     type="password"
+                    autoComplete="new-password"
                     required
-                    placeholder="••••••••"
                     className="pl-12"
                   />
                 </div>
@@ -108,6 +112,7 @@ export default function RegisterPage() {
               <Button
                 type="submit"
                 disabled={loading}
+                size="lg"
                 className="w-full group/btn"
               >
                 {loading ? 'Criando conta...' : (
@@ -119,9 +124,9 @@ export default function RegisterPage() {
               </Button>
             </form>
 
-            <div className="mt-8 text-center text-sm text-white/40">
+            <div className="mt-8 text-center text-sm text-foreground/70">
               Já possui uma conta?{' '}
-              <Link href="/login" className="text-primary hover:underline font-medium">
+              <Link href="/login" className="text-primary-ink hover:underline font-medium">
                 Entrar
               </Link>
             </div>

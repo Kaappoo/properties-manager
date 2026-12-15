@@ -30,13 +30,15 @@ export default function ContactList({ settings }: { settings: SiteSettings }) {
       ))}
       <ul className="space-y-3 pt-2 text-sm text-muted-foreground">
         {company.phone && (
-          <li className="flex items-center gap-3">
-            <Phone className="w-4 h-4 text-primary" /> {company.phone}
+          <li>
+            <a href={`tel:${company.phone.replace(/[^\d+]/g, '')}`} className="flex items-center gap-3 py-1 hover:text-foreground">
+              <Phone className="w-4 h-4 text-primary" /> {company.phone}
+            </a>
           </li>
         )}
         {company.email && (
           <li>
-            <a href={`mailto:${company.email}`} className="flex items-center gap-3 hover:text-foreground">
+            <a href={`mailto:${company.email}`} className="flex items-center gap-3 py-1 hover:text-foreground">
               <Mail className="w-4 h-4 text-primary" /> {company.email}
             </a>
           </li>

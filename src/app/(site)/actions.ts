@@ -6,7 +6,13 @@ import { db } from '@/db';
 import { leads, properties } from '@/db/schema';
 import { and, eq } from 'drizzle-orm';
 
-export type LeadFormState = { ok: boolean; message: string; errors?: Record<string, string> } | null;
+export type LeadFormState = {
+  ok: boolean;
+  message: string;
+  errors?: Record<string, string>;
+  /** What the visitor typed, so the form can keep it after a failed attempt (React resets form fields after an action). */
+  values?: Partial<Record<'name' | 'phone' | 'email' | 'message', string>>;
+} | null;
 
 const leadSchema = z.object({
   name: z.string().trim().min(2, 'Informe seu nome').max(100),
@@ -35,6 +41,12 @@ export async function submitLead(_prev: LeadFormState, formData: FormData): Prom
   // Honeypot: real people never fill this hidden field.
   if (formData.get('website')) return { ok: true, message: 'Mensagem enviada! Em breve entraremos em contato.' };
 
+  const values = {
+    name: String(formData.get('name') ?? ''),
+    phone: String(formData.get('phone') ?? ''),
+    email: String(formData.get('email') ?? ''),
+    message: String(formData.get('message') ?? ''),
+  };
   const parsed = leadSchema.safeParse({
     name: formData.get('name') ?? '',
     phone: formData.get('phone') ?? '',
@@ -46,15 +58,15 @@ export async function submitLead(_prev: LeadFormState, formData: FormData): Prom
   if (!parsed.success) {
     const errors: Record<string, string> = {};
     for (const issue of parsed.error.issues) errors[String(issue.path[0])] = issue.message;
-    return { ok: false, message: 'Confira os campos destacados.', errors };
+    return { ok: false, message: 'Confira os campos destacados.', errors, values };
   }
 
   const h = await headers();
   const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-  if (tooMany(ip)) return { ok: false, message: 'Muitas mensagens em pouco tempo. Tente novamente mais tarde ou chame no WhatsApp.' };
+  if (tooMany(ip)) return { ok: false, message: 'Muitas mensagens em pouco tempo. Tente novamente mais tarde ou chame no WhatsApp.', values };
 
   const tenantId = h.get('x-tenant-id');
-  if (!tenantId) return { ok: false, message: 'Não foi possível enviar agora. Por favor, chame no WhatsApp.' };
+  if (!tenantId) return { ok: false, message: 'Não foi possível enviar agora. Por favor, chame no WhatsApp.', values };
 
   const d = parsed.data;
   try {
@@ -78,7 +90,7 @@ export async function submitLead(_prev: LeadFormState, formData: FormData): Prom
     });
   } catch (err) {
     console.error('Failed to save lead', err);
-    return { ok: false, message: 'Não foi possível enviar agora. Por favor, chame no WhatsApp.' };
+    return { ok: false, message: 'Não foi possível enviar agora. Por favor, chame no WhatsApp.', values };
   }
   return { ok: true, message: 'Mensagem enviada! Em breve entraremos em contato.' };
 }

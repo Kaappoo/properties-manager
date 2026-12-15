@@ -39,7 +39,8 @@ export default function PropertyCard({
             src={p.image}
             alt={p.title}
             fill
-            priority={priority}
+            preload={priority}
+            loading={priority ? "eager" : undefined}
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className={`object-cover transition-transform duration-500 group-hover:scale-105 ${p.isSold ? 'grayscale' : ''}`}
           />
@@ -49,11 +50,11 @@ export default function PropertyCard({
           </div>
         )}
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-          <span className="rounded-full bg-background/90 text-foreground px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide">
+          <span className="rounded-full bg-background/90 text-foreground shadow-sm backdrop-blur-sm px-2.5 py-1 text-xs font-semibold uppercase tracking-wide">
             {p.type === 'Aluguel' ? 'Aluguel' : 'Venda'}
           </span>
           {!p.isSold && p.condition !== 'Seminovo' ? (
-            <span className="rounded-full bg-primary text-primary-foreground px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide">{p.condition}</span>
+            <span className="rounded-full bg-primary text-primary-foreground shadow-sm px-2.5 py-1 text-xs font-semibold uppercase tracking-wide">{p.condition}</span>
           ) : null}
         </div>
         {p.isSold && <SoldRibbon />}
@@ -62,7 +63,7 @@ export default function PropertyCard({
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-primary">{p.kind}</p>
           <h3 className="font-heading text-lg font-semibold leading-snug mt-1 line-clamp-2">
-            <Link href={propertyPath(p)} className="after:absolute after:inset-0 focus:outline-none">
+            <Link href={propertyPath(p)} className="after:absolute after:inset-0 after:rounded-[var(--radius)] focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-primary focus-visible:after:ring-offset-2 focus-visible:after:ring-offset-background">
               {p.title}
             </Link>
           </h3>
@@ -80,18 +81,31 @@ export default function PropertyCard({
             <span className="text-xs text-muted-foreground">Cond. {formatPrice(p.condoFee)}</span>
           ) : null}
         </div>
-        {p.isSold && <SoldRibbon />}
       </div>
     </article>
   );
 }
 
-export function PropertyGrid({ properties, listing, priorityFirst = false }: { properties: PublicProperty[]; listing: SiteSettings['listing']; priorityFirst?: boolean }) {
+export function PropertyGrid({
+  properties,
+  listing,
+  priorityFirst = false,
+  label,
+}: {
+  properties: PublicProperty[];
+  listing: SiteSettings['listing'];
+  priorityFirst?: boolean;
+  /** Screen-reader heading for grids that sit right under the page h1 (keeps h1 → h2 → h3). */
+  label?: string;
+}) {
   return (
+    <>
+    {label && <h2 className="sr-only">{label}</h2>}
     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {properties.map((p, i) => (
         <PropertyCard key={p.id} property={p} listing={listing} priority={priorityFirst && i < 3} />
       ))}
     </div>
+    </>
   );
 }

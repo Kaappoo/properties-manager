@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { Building, ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
 import SoldRibbon from './SoldRibbon';
@@ -11,6 +11,8 @@ export default function Gallery({ images, title, sold = false, soldRibbon = fals
   const [fullscreen, setFullscreen] = useState(false);
   const [touchX, setTouchX] = useState<number | null>(null);
   const count = images.length;
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLButtonElement>(null);
 
   const go = useCallback((delta: number) => setIndex((i) => (i + delta + count) % count), [count]);
 
@@ -21,11 +23,14 @@ export default function Gallery({ images, title, sold = false, soldRibbon = fals
       if (e.key === 'ArrowRight') go(1);
       if (e.key === 'ArrowLeft') go(-1);
     };
+    const opener = openerRef.current;
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', onKey);
+    closeRef.current?.focus();
     return () => {
       document.body.style.overflow = '';
       window.removeEventListener('keydown', onKey);
+      opener?.focus();
     };
   }, [fullscreen, go]);
 
@@ -55,7 +60,7 @@ export default function Gallery({ images, title, sold = false, soldRibbon = fals
         <button
           type="button"
           onClick={() => go(-1)}
-          className={`absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/50 text-white hover:bg-black/70 ${big ? 'p-3' : 'p-2'}`}
+          className={`absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/50 text-white hover:bg-black/70 ${big ? 'p-3' : 'p-2.5'}`}
           aria-label="Foto anterior"
         >
           <ChevronLeft className={big ? 'w-6 h-6' : 'w-5 h-5'} />
@@ -63,7 +68,7 @@ export default function Gallery({ images, title, sold = false, soldRibbon = fals
         <button
           type="button"
           onClick={() => go(1)}
-          className={`absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/50 text-white hover:bg-black/70 ${big ? 'p-3' : 'p-2'}`}
+          className={`absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/50 text-white hover:bg-black/70 ${big ? 'p-3' : 'p-2.5'}`}
           aria-label="Próxima foto"
         >
           <ChevronRight className={big ? 'w-6 h-6' : 'w-5 h-5'} />
@@ -78,18 +83,21 @@ export default function Gallery({ images, title, sold = false, soldRibbon = fals
           src={images[index]}
           alt={`${title} - foto ${index + 1} de ${count}`}
           fill
-          priority={index === 0}
+          preload={index === 0}
+          loading={index === 0 ? "eager" : undefined}
           sizes="(max-width: 1024px) 100vw, 66vw"
           className={`object-cover ${sold ? 'grayscale' : ''}`}
         />
         {soldRibbon && <SoldRibbon size="lg" />}
         {arrows()}
         <button
+          ref={openerRef}
           type="button"
           onClick={() => setFullscreen(true)}
-          className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 text-white text-xs font-medium px-3 py-1.5 hover:bg-black/80"
+          aria-label={`Ver fotos em tela cheia (foto ${index + 1} de ${count})`}
+          className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 min-h-11 rounded-full bg-black/60 text-white text-sm font-medium px-4 hover:bg-black/80 tabular-nums"
         >
-          <Expand className="w-3.5 h-3.5" /> {index + 1}/{count}
+          <Expand className="w-4 h-4" /> {index + 1}/{count}
         </button>
       </div>
 
@@ -117,7 +125,7 @@ export default function Gallery({ images, title, sold = false, soldRibbon = fals
             <span className="text-sm">
               {index + 1} / {count}
             </span>
-            <button type="button" onClick={() => setFullscreen(false)} className="p-2 rounded-full hover:bg-white/10" aria-label="Fechar">
+            <button ref={closeRef} type="button" onClick={() => setFullscreen(false)} className="p-2.5 rounded-full hover:bg-white/10" aria-label="Fechar">
               <X className="w-6 h-6" />
             </button>
           </div>
