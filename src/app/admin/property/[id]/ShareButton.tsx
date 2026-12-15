@@ -14,8 +14,10 @@ export default function ShareButton({ url, title }: ShareButtonProps) {
   const [status, setStatus] = useState<'idle' | 'copied' | 'error'>('idle');
 
   const handleShare = async () => {
-    // Phones: open the native share sheet (WhatsApp, e-mail…). Desktop: copy the link.
-    if (typeof navigator.share === 'function') {
+    // Phones/tablets: open the native share sheet (WhatsApp, e-mail…). Desktop: copy the
+    // link — macOS Safari supports navigator.share, but its sheet has no "Copy" option.
+    const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
+    if (isTouchDevice && typeof navigator.share === 'function') {
       try {
         await navigator.share({ title, url });
         return;

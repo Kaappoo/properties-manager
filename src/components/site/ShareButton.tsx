@@ -3,14 +3,17 @@
 import { useState } from 'react';
 import { Check, Share2 } from 'lucide-react';
 
-/** Native share sheet on phones, copy link elsewhere. */
+/**
+ * Native share sheet on phones/tablets, copy link on desktop (macOS Safari supports
+ * navigator.share, but its sheet has no "Copy" option).
+ */
 export default function ShareButton({ title, url }: { title: string; url: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <button
       type="button"
       onClick={async () => {
-        if (navigator.share) {
+        if (window.matchMedia('(pointer: coarse)').matches && navigator.share) {
           try {
             await navigator.share({ title, url });
             return;
