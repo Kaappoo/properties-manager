@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import SiteLink from '@/components/site/SiteLink';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { CheckCircle2, Hash, Layers, MapPin, Building2, Receipt } from 'lucide-react';
 import { getPropertyForSite, getSiteProperties, getSiteSettings } from '@/lib/site/data';
 import { formatPrice, propertyPath, propertySlug, slugify } from '@/lib/site/format';
-import { siteUrl } from '@/lib/site/url';
+import { isPartnerView, sitePath, siteUrl } from '@/lib/site/url';
 import Gallery from '@/components/site/Gallery';
 import PropertySpecs from '@/components/site/PropertySpecs';
 import { PriceLabel, PropertyGrid, locationLabel } from '@/components/site/PropertyCard';
@@ -14,6 +14,9 @@ import LeadForm from '@/components/site/LeadForm';
 import Breadcrumbs from '@/components/site/Breadcrumbs';
 import JsonLd from '@/components/site/JsonLd';
 import ShareButton from '@/components/site/ShareButton';
+
+/** Partners have no contact button, so sharing is the page's main action. */
+const SHARE_PRIMARY = 'w-full h-12 bg-primary text-primary-foreground font-semibold hover:bg-primary-strong [&_svg]:text-current';
 
 type Props = { params: Promise<{ id: string; slug?: string[] }> };
 
@@ -35,7 +38,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = `${p.kind} ${p.type === 'Aluguel' ? 'para alugar' : 'à venda'}${place ? ` em ${place}` : ''}${specs ? `, ${specs}` : ''}.${price} ${p.description}`
     .replace(/\s+/g, ' ')
     .slice(0, 160);
-  const canonical = propertyPath(p);
+  // Keeps the partner parameter: phones and chat apps share the canonical/og:url, not the address bar.
+  const canonical = await sitePath(propertyPath(p));
   // Link preview card (WhatsApp etc.). The version changes whenever something shown on the
   // card changes, so apps that cache previews per image URL pick up the new one.
   const ogVersion = createHash('sha1')
@@ -62,8 +66,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       images: [ogImage],
     },
     twitter: { card: 'summary_large_image', title, description, images: [ogImage.url] },
-    // Hidden, sold or deactivated listings stay reachable by link but out of Google.
-    robots: p.showOnSite && p.isActive ? undefined : { index: false, follow: true },
+    // Hidden, sold or deactivated listings (and partner links) stay reachable by link but out of Google.
+    robots: p.showOnSite && p.isActive && !(await isPartnerView()) ? undefined : { index: false, follow: true },
   };
 }
 
@@ -74,10 +78,11 @@ export default async function PropertyPage({ params }: Props) {
 
   // Old links (/imovel/<id>) and outdated slugs go to the descriptive URL.
   const expected = propertySlug(p);
-  if (slug?.[0] !== expected) permanentRedirect(propertyPath(p));
+  if (slug?.[0] !== expected) permanentRedirect(await sitePath(propertyPath(p)));
 
   const { listing, whatsapp } = settings;
-  const url = await siteUrl(propertyPath(p));
+  const partner = await isPartnerView();
+  const url = await siteUrl(await sitePath(propertyPath(p)));
   const message = whatsapp.propertyMessage.replaceAll('{imovel}', p.title).replaceAll('{link}', url);
   const images = [p.image, ...p.images].filter(Boolean);
   const unavailable = !p.isActive;
@@ -143,7 +148,7 @@ export default async function PropertyPage({ params }: Props) {
 
         {unavailable && (
           <div className="mt-4 rounded-[var(--radius)] border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm">
-            {p.isSold ? 'Este imóvel já foi vendido.' : 'Este imóvel não está mais disponível.'} Veja opções parecidas abaixo ou fale com a gente.
+            {p.isSold ? 'Este imóvel já foi vendido.' : 'Este imóvel não está mais disponível.'} {partner ? 'Veja opções parecidas abaixo.' : 'Veja opções parecidas abaixo ou fale com a gente.'}
           </div>
         )}
 
@@ -227,24 +232,28 @@ export default async function PropertyPage({ params }: Props) {
                     </p>
                   ) : null}
                 </div>
-                <WhatsAppButton
-                  contacts={whatsapp.contacts}
-                  message={message}
-                  propertyId={p.id}
-                  label="Quero saber mais"
-                  className="w-full"
-                  fallback={{ href: '#contato', label: 'Quero saber mais', className: 'border-transparent bg-primary text-primary-foreground hover:bg-primary-strong hover:opacity-100' }}
-                />
-                <ShareButton title={p.title} url={url} />
+                {!partner && (
+                  <WhatsAppButton
+                    contacts={whatsapp.contacts}
+                    message={message}
+                    propertyId={p.id}
+                    label="Quero saber mais"
+                    className="w-full"
+                    fallback={{ href: '#contato', label: 'Quero saber mais', className: 'border-transparent bg-primary text-primary-foreground hover:bg-primary-strong hover:opacity-100' }}
+                  />
+                )}
+                <ShareButton title={p.title} url={url} className={partner ? SHARE_PRIMARY : undefined} />
                 <p className="flex items-center gap-2 text-xs text-muted-foreground">
                   <Hash className="w-3.5 h-3.5" /> Código do imóvel: <span className="font-mono font-semibold">{p.id.slice(0, 8).toUpperCase()}</span>
                 </p>
               </div>
-              <div id="contato" className="rounded-[var(--radius)] border border-border bg-card p-6 scroll-mt-24">
-                <p className="font-heading text-lg font-semibold mb-1">Prefere que a gente te chame?</p>
-                <p className="text-sm text-muted-foreground mb-4">Deixe seu contato e retornamos rapidinho.</p>
-                <LeadForm propertyId={p.id} defaultMessage={`Tenho interesse no imóvel "${p.title}".`} />
-              </div>
+              {!partner && (
+                <div id="contato" className="rounded-[var(--radius)] border border-border bg-card p-6 scroll-mt-24">
+                  <p className="font-heading text-lg font-semibold mb-1">Prefere que a gente te chame?</p>
+                  <p className="text-sm text-muted-foreground mb-4">Deixe seu contato e retornamos rapidinho.</p>
+                  <LeadForm propertyId={p.id} defaultMessage={`Tenho interesse no imóvel "${p.title}".`} />
+                </div>
+              )}
             </div>
           </aside>
         </div>
@@ -253,16 +262,16 @@ export default async function PropertyPage({ params }: Props) {
           <section className="mt-16">
             <div className="flex items-end justify-between gap-4 mb-8">
               <h2 className="font-heading text-2xl md:text-3xl font-bold">Imóveis parecidos</h2>
-              <Link href="/imoveis" className="text-sm font-semibold text-primary hover:underline">
+              <SiteLink href="/imoveis" className="text-sm font-semibold text-primary hover:underline">
                 Ver todos
-              </Link>
+              </SiteLink>
             </div>
             <PropertyGrid properties={similar} listing={listing} />
           </section>
         )}
       </div>
 
-      {/* Phones: price + contact always one tap away (lead form when no WhatsApp is set up) */}
+      {/* Phones: price + contact always one tap away (lead form when no WhatsApp is set up; share button for partners) */}
       <div
         data-mobile-cta
         className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-border bg-background/95 backdrop-blur p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center gap-3"
@@ -271,14 +280,18 @@ export default async function PropertyPage({ params }: Props) {
           <PriceLabel property={p} listing={listing} className="block font-bold truncate" />
           <p className="text-xs text-muted-foreground truncate">{p.title}</p>
         </div>
-        <WhatsAppButton
-          contacts={whatsapp.contacts}
-          message={message}
-          propertyId={p.id}
-          label="WhatsApp"
-          className="h-12 px-5 shrink-0"
-          fallback={{ href: '#contato', label: 'Tenho interesse', className: 'border-transparent bg-primary text-primary-foreground hover:bg-primary-strong hover:opacity-100' }}
-        />
+        {partner ? (
+          <ShareButton title={p.title} url={url} className={`${SHARE_PRIMARY} !w-auto px-5 shrink-0`} />
+        ) : (
+          <WhatsAppButton
+            contacts={whatsapp.contacts}
+            message={message}
+            propertyId={p.id}
+            label="WhatsApp"
+            className="h-12 px-5 shrink-0"
+            fallback={{ href: '#contato', label: 'Tenho interesse', className: 'border-transparent bg-primary text-primary-foreground hover:bg-primary-strong hover:opacity-100' }}
+          />
+        )}
       </div>
     </>
   );

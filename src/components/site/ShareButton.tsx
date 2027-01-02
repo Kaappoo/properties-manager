@@ -7,7 +7,7 @@ import { Check, Share2 } from 'lucide-react';
  * Native share sheet on phones/tablets, copy link on desktop (macOS Safari supports
  * navigator.share, but its sheet has no "Copy" option).
  */
-export default function ShareButton({ title, url }: { title: string; url: string }) {
+export default function ShareButton({ title, url, className = 'w-full h-11 border border-border hover:bg-muted' }: { title: string; url: string; className?: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -26,7 +26,7 @@ export default function ShareButton({ title, url }: { title: string; url: string
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       }}
-      className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-[var(--radius)] border border-border font-medium hover:bg-muted transition-colors"
+      className={`inline-flex items-center justify-center gap-2 rounded-[var(--radius)] font-medium transition-colors ${className}`}
     >
       {copied ? <Check className="w-4 h-4 text-[#25D366]" /> : <Share2 className="w-4 h-4" />}
       {copied ? 'Link copiado!' : 'Compartilhar'}

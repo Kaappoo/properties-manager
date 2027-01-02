@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import BrokerActions from './BrokerActions';
-import ShareButton from './ShareButton';
+import ShareButton from '@/components/admin/ShareButton';
 import { headers } from 'next/headers';
 import { getTenantFromHeaders } from '@/lib/tenant';
 import { siteUrl } from '@/lib/site/url';

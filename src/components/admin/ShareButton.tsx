@@ -5,15 +5,18 @@ import { Share2, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface ShareButtonProps {
-  /** Absolute public URL of the property page (descriptive slug). */
+  /** Public URL to share, absolute or relative to the current site. */
   url: string;
   title: string;
+  label?: string;
 }
 
-export default function ShareButton({ url, title }: ShareButtonProps) {
+export default function ShareButton({ url: path, title, label = 'Enviar link para cliente' }: ShareButtonProps) {
   const [status, setStatus] = useState<'idle' | 'copied' | 'error'>('idle');
+  const [failedUrl, setFailedUrl] = useState('');
 
   const handleShare = async () => {
+    const url = new URL(path, window.location.origin).href;
     // Phones/tablets: open the native share sheet (WhatsApp, e-mail…). Desktop: copy the
     // link — macOS Safari supports navigator.share, but its sheet has no "Copy" option.
     const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
@@ -31,6 +34,7 @@ export default function ShareButton({ url, title }: ShareButtonProps) {
       setTimeout(() => setStatus('idle'), 2500);
     } catch (err) {
       console.error('Falha ao copiar link:', err);
+      setFailedUrl(url);
       setStatus('error');
     }
   };
@@ -52,7 +56,7 @@ export default function ShareButton({ url, title }: ShareButtonProps) {
         ) : (
           <>
             <Share2 className="w-4 h-4" aria-hidden="true" />
-            Enviar link para cliente
+            {label}
           </>
         )}
       </Button>
@@ -61,7 +65,7 @@ export default function ShareButton({ url, title }: ShareButtonProps) {
       </p>
       {status === 'error' && (
         <p role="alert" className="mt-2 text-xs text-foreground/70 break-all">
-          Não foi possível copiar. Copie o link: {url}
+          Não foi possível copiar. Copie o link: {failedUrl}
         </p>
       )}
     </div>

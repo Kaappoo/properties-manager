@@ -36,6 +36,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import NoWhatsappBanner from '@/components/admin/NoWhatsappBanner';
+import ShareButton from '@/components/admin/ShareButton';
+import { PARTNER_CATALOG_PATH } from '@/lib/site/partner';
 
 type PropertyType = Property['type'];
 type StatusFilter = 'Ativos' | 'Vendidos' | 'Desativados' | 'Todos';
@@ -142,17 +144,20 @@ export default function Home() {
   return (
     <div className="px-4 py-6 md:p-8 pb-20">
       {/* Header */}
-      <div className="flex items-end justify-between gap-4 mb-5 md:mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5 md:mb-8">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight">Imóveis</h1>
           <p className="text-sm text-foreground/70 mt-1" aria-live="polite">
             {loading ? 'Carregando…' : countLabel}
           </p>
         </div>
-        <Link href="/admin/cadastro" className={buttonVariants({ className: 'shrink-0' })}>
-          <Plus className="w-5 h-5" aria-hidden="true" />
-          Novo imóvel
-        </Link>
+        <div className="flex flex-col sm:flex-row gap-2 shrink-0">
+          <ShareButton url={PARTNER_CATALOG_PATH} title="Catálogo de imóveis" label="Compartilhar com parceiro" />
+          <Link href="/admin/cadastro" className={buttonVariants({ size: 'lg' })}>
+            <Plus className="w-5 h-5" aria-hidden="true" />
+            Novo imóvel
+          </Link>
+        </div>
       </div>
 
       <div className="mb-5 md:mb-6 empty:hidden">

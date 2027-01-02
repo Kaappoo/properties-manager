@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { permanentRedirect } from 'next/navigation';
 import { getSiteProperties, getSiteSettings } from '@/lib/site/data';
 import ListingView, { listingTitle, resolveLocationNames } from '@/components/site/ListingView';
+import { sitePath } from '@/lib/site/url';
 import { listingMetadata, readFilters } from './listing';
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -27,7 +28,7 @@ export default async function ImoveisPage({ searchParams }: Props) {
     const { cidade, bairro, ...rest } = filters;
     const params = new URLSearchParams(Object.entries(rest).filter(([, v]) => v) as [string, string][]);
     const qs = params.toString();
-    permanentRedirect(`/imoveis/${cidade}${bairro ? `/${bairro}` : ''}${qs ? `?${qs}` : ''}`);
+    permanentRedirect(await sitePath(`/imoveis/${cidade}${bairro ? `/${bairro}` : ''}${qs ? `?${qs}` : ''}`));
   }
 
   const [settings, all] = await Promise.all([getSiteSettings(), getSiteProperties()]);

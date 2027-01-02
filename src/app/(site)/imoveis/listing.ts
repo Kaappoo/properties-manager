@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { PropertyFilters } from '@/lib/site/data';
+import { isPartnerView, sitePath } from '@/lib/site/url';
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -23,24 +24,28 @@ export function readFilters(sp: SearchParams): { filters: PropertyFilters; page:
  * Canonical URL & indexing rules for listing pages: deal type, property kind and
  * location produce indexable landing pages (great for Google Ads too); narrow
  * filters (price, bedrooms, sorting, free text, pagination) are noindex.
+ * The partner view is noindex too, and its canonical keeps the partner parameter:
+ * phones and chat apps share the canonical/og:url instead of the address bar.
  */
-export function listingMetadata(
+export async function listingMetadata(
   path: string,
   filters: PropertyFilters,
   page: number,
   title: string,
   description: string
-): Metadata {
+): Promise<Metadata> {
   const params = new URLSearchParams();
   if (filters.tipo) params.set('tipo', filters.tipo);
   if (filters.categoria) params.set('categoria', filters.categoria);
-  const canonical = params.toString() ? `${path}?${params}` : path;
+  const canonical = await sitePath(params.toString() ? `${path}?${params}` : path);
+  const partner = await isPartnerView();
+  if (partner) description = `${title}. Veja fotos, valores e detalhes de cada imóvel.`;
   const narrow = !!(filters.quartos || filters.precoMin || filters.precoMax || filters.q || filters.ordem || page > 1);
   return {
     title,
     description,
     alternates: { canonical },
     openGraph: { title, description, url: canonical },
-    robots: narrow ? { index: false, follow: true } : undefined,
+    robots: narrow || partner ? { index: false, follow: true } : undefined,
   };
 }

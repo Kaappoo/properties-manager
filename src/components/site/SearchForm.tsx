@@ -1,6 +1,8 @@
 import { Search } from 'lucide-react';
 import { PROPERTY_KINDS } from '@/lib/site/constants';
 import type { PropertyFilters } from '@/lib/site/data';
+import { PARTNER_PARAM } from '@/lib/site/partner';
+import { isPartnerView } from '@/lib/site/url';
 
 type CityOption = { slug: string; name: string };
 
@@ -12,7 +14,7 @@ const selectCls =
  * Plain GET form (works without JavaScript and keeps result URLs shareable/indexable).
  * Native selects are used on purpose: best experience on phones.
  */
-export default function SearchForm({
+export default async function SearchForm({
   cities,
   values = {},
   compact = false,
@@ -25,8 +27,10 @@ export default function SearchForm({
   showRent?: boolean;
   showSale?: boolean;
 }) {
+  const partner = await isPartnerView();
   return (
     <form action="/imoveis" method="get" className={`grid gap-3 ${compact ? 'sm:grid-cols-2 lg:grid-cols-5' : 'sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]'}`} role="search">
+      {partner && <input type="hidden" name={PARTNER_PARAM} value="1" />}
       {showRent && showSale && (
         <label className="sr-only" htmlFor="sf-tipo">
           Negócio

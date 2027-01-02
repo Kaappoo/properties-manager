@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { getSiteProperties, getSiteSettings, listLocations } from '@/lib/site/data';
 import { themeCssVariables, themeMode, themePrimary } from '@/lib/site/theme';
-import { siteUrl } from '@/lib/site/url';
+import { isPartnerView, sitePath, siteUrl } from '@/lib/site/url';
 import SiteHeader from '@/components/site/SiteHeader';
 import SiteFooter from '@/components/site/SiteFooter';
 import WhatsAppButton from '@/components/site/WhatsAppButton';
@@ -15,7 +15,8 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSiteSettings();
-  const home = await siteUrl('/');
+  const homePath = await sitePath('/');
+  const home = await siteUrl(homePath);
   const title = s.seo.title || `${s.company.name}${s.company.city ? ` | Imóveis em ${s.company.city}` : ' | Imóveis'}`;
   const description = s.seo.description || s.company.tagline || s.company.description;
   return {
@@ -24,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     keywords: s.seo.keywords ? s.seo.keywords.split(',').map((k) => k.trim()).filter(Boolean) : undefined,
     applicationName: s.company.name,
-    alternates: { canonical: '/' },
+    alternates: { canonical: homePath },
     openGraph: {
       type: 'website',
       locale: 'pt_BR',
@@ -50,6 +51,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const cities = listLocations(properties).map((c) => ({ slug: c.slug, name: c.name }));
   const { company } = settings;
   const home = await siteUrl('/');
+  const partner = await isPartnerView();
 
   const organization = {
     '@context': 'https://schema.org',
@@ -81,7 +83,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       data-font={settings.theme.font}
       style={themeCssVariables(settings.theme) as React.CSSProperties}
     >
-      <JsonLd data={organization} />
+      {!partner && <JsonLd data={organization} />}
       <SiteHeader settings={settings} />
       <main className="flex-1">{children}</main>
       <SiteFooter settings={settings} cities={cities} />

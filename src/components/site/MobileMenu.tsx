@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Lock, Menu, X } from 'lucide-react';
 
-export default function MobileMenu({ links }: { links: { href: string; label: string }[] }) {
+export default function MobileMenu({ links, showAdminLink = true }: { links: { href: string; label: string }[]; showAdminLink?: boolean }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const [prev, setPrev] = useState(pathname);
@@ -76,16 +76,18 @@ export default function MobileMenu({ links }: { links: { href: string; label: st
                   </Link>
                 </li>
               ))}
-              <li className="mt-2 pt-2 border-t border-border">
-                <Link
-                  href="/admin"
-                  rel="nofollow"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center gap-2 py-3 text-sm font-medium text-muted-foreground hover:text-foreground"
-                >
-                  <Lock className="w-4 h-4" /> Área do corretor
-                </Link>
-              </li>
+              {showAdminLink && (
+                <li className="mt-2 pt-2 border-t border-border">
+                  <Link
+                    href="/admin"
+                    rel="nofollow"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center gap-2 py-3 text-sm font-medium text-muted-foreground hover:text-foreground"
+                  >
+                    <Lock className="w-4 h-4" /> Área do corretor
+                  </Link>
+                </li>
+              )}
             </ul>
           </nav>
         </>

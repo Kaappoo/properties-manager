@@ -5,6 +5,7 @@ import { db } from '@/db';
 import { tenants } from '@/db/schema';
 import { eq, or } from 'drizzle-orm';
 import { extractTenantSlug, type Tenant } from '@/lib/tenant';
+import { isPartnerRequest, PARTNER_CATALOG_PATH, PARTNER_HEADER, PARTNER_HIDDEN_PATHS } from '@/lib/site/partner';
 
 const ROOT_DOMAIN = process.env.ROOT_DOMAIN || 'localhost:3000';
 
@@ -80,6 +81,7 @@ export async function proxy(request: NextRequest) {
   // Never trust tenant headers sent by the client.
   requestHeaders.delete('x-tenant-id');
   requestHeaders.delete('x-tenant-data');
+  requestHeaders.delete(PARTNER_HEADER);
   if (tenant) {
     requestHeaders.set('x-tenant-id', tenant.id);
     requestHeaders.set('x-tenant-data', JSON.stringify(tenant));
@@ -90,6 +92,12 @@ export async function proxy(request: NextRequest) {
   const isAuthRoute = nextUrl.pathname === '/login';
 
   if (!isAdminRoute && !isAuthRoute) {
+    if (isPartnerRequest(nextUrl.searchParams)) {
+      if (PARTNER_HIDDEN_PATHS.includes(nextUrl.pathname)) {
+        return NextResponse.redirect(new URL(PARTNER_CATALOG_PATH, request.url));
+      }
+      requestHeaders.set(PARTNER_HEADER, '1');
+    }
     return next();
   }
 

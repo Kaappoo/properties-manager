@@ -1,13 +1,15 @@
-import Link from 'next/link';
+import SiteLink from '@/components/site/SiteLink';
 import { ChevronRight } from 'lucide-react';
-import { siteUrl } from '@/lib/site/url';
+import { isPartnerView, sitePath, siteUrl } from '@/lib/site/url';
 import JsonLd from './JsonLd';
 
 export type Crumb = { name: string; href: string };
 
 /** Visible breadcrumbs + BreadcrumbList structured data for Google. */
-export default async function Breadcrumbs({ items }: { items: Crumb[] }) {
-  const urls = await Promise.all(items.map((c) => siteUrl(c.href)));
+export default async function Breadcrumbs({ items: allItems }: { items: Crumb[] }) {
+  // The partner view starts at the catalogue: there is no home page to go back to.
+  const items = (await isPartnerView()) ? allItems.filter((c) => c.href !== '/') : allItems;
+  const urls = await Promise.all(items.map(async (c) => siteUrl(await sitePath(c.href))));
   return (
     <>
       <JsonLd
@@ -36,9 +38,9 @@ export default async function Breadcrumbs({ items }: { items: Crumb[] }) {
                   {c.name}
                 </span>
               ) : (
-                <Link href={c.href} className="inline-flex items-center min-h-10 hover:text-foreground">
+                <SiteLink href={c.href} className="inline-flex items-center min-h-10 hover:text-foreground">
                   {c.name}
-                </Link>
+                </SiteLink>
               )}
             </li>
           ))}

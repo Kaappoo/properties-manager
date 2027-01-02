@@ -1,15 +1,17 @@
-import Link from 'next/link';
+import SiteLink from '@/components/site/SiteLink';
 import { Mail, MapPin, Phone, Clock } from 'lucide-react';
 import { InstagramIcon, FacebookIcon } from './SocialIcons';
 import { formatPhone, whatsappLink, type SiteSettings } from '@/lib/site/settings';
+import { isPartnerView } from '@/lib/site/url';
 import Logo from './Logo';
 import WhatsAppIcon from './WhatsAppIcon';
 import { navLinks } from './SiteHeader';
 
 type City = { slug: string; name: string };
 
-export default function SiteFooter({ settings, cities }: { settings: SiteSettings; cities: City[] }) {
+export default async function SiteFooter({ settings, cities }: { settings: SiteSettings; cities: City[] }) {
   const { company, whatsapp } = settings;
+  const partner = await isPartnerView();
   const year = new Date().getFullYear();
   return (
     <footer className="border-t border-border bg-card text-card-foreground mt-auto">
@@ -36,9 +38,9 @@ export default function SiteFooter({ settings, cities }: { settings: SiteSetting
           <ul className="space-y-1 text-sm text-muted-foreground">
             {navLinks(settings.navigation).map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="inline-flex items-center min-h-10 hover:text-foreground">
+                <SiteLink href={l.href} className="inline-flex items-center min-h-10 hover:text-foreground">
                   {l.label}
-                </Link>
+                </SiteLink>
               </li>
             ))}
           </ul>
@@ -51,9 +53,9 @@ export default function SiteFooter({ settings, cities }: { settings: SiteSetting
               <ul className="space-y-1 text-sm text-muted-foreground">
                 {cities.slice(0, 8).map((c) => (
                   <li key={c.slug}>
-                    <Link href={`/imoveis/${c.slug}`} className="inline-flex items-center min-h-10 hover:text-foreground">
+                    <SiteLink href={`/imoveis/${c.slug}`} className="inline-flex items-center min-h-10 hover:text-foreground">
                       Imóveis em {c.name}
-                    </Link>
+                    </SiteLink>
                   </li>
                 ))}
               </ul>
@@ -61,56 +63,58 @@ export default function SiteFooter({ settings, cities }: { settings: SiteSetting
           )}
         </div>
 
-        <div>
-          <p className="font-heading font-semibold mb-4">Atendimento</p>
-          <ul className="space-y-3 text-sm text-muted-foreground">
-            {whatsapp.contacts.map((c) => (
-              <li key={c.id}>
-                <a href={whatsappLink(c.phone, whatsapp.defaultMessage)} target="_blank" rel="noopener noreferrer" data-wa-contact={c.name} className="flex items-center gap-2 py-1 hover:text-foreground">
-                  <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
-                  {c.name}: {formatPhone(c.phone)}
-                </a>
-              </li>
-            ))}
-            {company.phone && (
-              <li>
-                <a href={`tel:${company.phone.replace(/[^\d+]/g, '')}`} className="flex items-center gap-2 py-1 hover:text-foreground">
-                  <Phone className="w-4 h-4" /> {company.phone}
-                </a>
-              </li>
-            )}
-            {company.email && (
-              <li>
-                <a href={`mailto:${company.email}`} className="flex items-center gap-2 hover:text-foreground">
-                  <Mail className="w-4 h-4" /> {company.email}
-                </a>
-              </li>
-            )}
-            {company.address && (
-              <li className="flex items-start gap-2">
-                <MapPin className="w-4 h-4 mt-0.5 shrink-0" />
-                {company.mapsUrl ? (
-                  <a href={company.mapsUrl} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
-                    {company.address}
-                    {company.city ? ` - ${company.city}` : ''}
-                    {company.state ? `/${company.state}` : ''}
+        {!partner && (
+          <div>
+            <p className="font-heading font-semibold mb-4">Atendimento</p>
+            <ul className="space-y-3 text-sm text-muted-foreground">
+              {whatsapp.contacts.map((c) => (
+                <li key={c.id}>
+                  <a href={whatsappLink(c.phone, whatsapp.defaultMessage)} target="_blank" rel="noopener noreferrer" data-wa-contact={c.name} className="flex items-center gap-2 py-1 hover:text-foreground">
+                    <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
+                    {c.name}: {formatPhone(c.phone)}
                   </a>
-                ) : (
-                  <span>
-                    {company.address}
-                    {company.city ? ` - ${company.city}` : ''}
-                    {company.state ? `/${company.state}` : ''}
-                  </span>
-                )}
-              </li>
-            )}
-            {company.businessHours && (
-              <li className="flex items-start gap-2">
-                <Clock className="w-4 h-4 mt-0.5 shrink-0" /> {company.businessHours}
-              </li>
-            )}
-          </ul>
-        </div>
+                </li>
+              ))}
+              {company.phone && (
+                <li>
+                  <a href={`tel:${company.phone.replace(/[^\d+]/g, '')}`} className="flex items-center gap-2 py-1 hover:text-foreground">
+                    <Phone className="w-4 h-4" /> {company.phone}
+                  </a>
+                </li>
+              )}
+              {company.email && (
+                <li>
+                  <a href={`mailto:${company.email}`} className="flex items-center gap-2 hover:text-foreground">
+                    <Mail className="w-4 h-4" /> {company.email}
+                  </a>
+                </li>
+              )}
+              {company.address && (
+                <li className="flex items-start gap-2">
+                  <MapPin className="w-4 h-4 mt-0.5 shrink-0" />
+                  {company.mapsUrl ? (
+                    <a href={company.mapsUrl} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
+                      {company.address}
+                      {company.city ? ` - ${company.city}` : ''}
+                      {company.state ? `/${company.state}` : ''}
+                    </a>
+                  ) : (
+                    <span>
+                      {company.address}
+                      {company.city ? ` - ${company.city}` : ''}
+                      {company.state ? `/${company.state}` : ''}
+                    </span>
+                  )}
+                </li>
+              )}
+              {company.businessHours && (
+                <li className="flex items-start gap-2">
+                  <Clock className="w-4 h-4 mt-0.5 shrink-0" /> {company.businessHours}
+                </li>
+              )}
+            </ul>
+          </div>
+        )}
       </div>
       <div className="border-t border-border">
         <div
@@ -122,9 +126,11 @@ export default function SiteFooter({ settings, cities }: { settings: SiteSetting
             © {year} {company.name}
             {company.creci ? ` · CRECI ${company.creci}` : ''}. Todos os direitos reservados.
           </p>
-          <Link href="/admin" className="inline-flex items-center min-h-10 self-start hover:text-foreground" rel="nofollow">
-            Área do corretor
-          </Link>
+          {!partner && (
+            <SiteLink href="/admin" className="inline-flex items-center min-h-10 self-start hover:text-foreground" rel="nofollow">
+              Área do corretor
+            </SiteLink>
+          )}
         </div>
       </div>
     </footer>

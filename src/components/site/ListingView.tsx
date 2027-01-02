@@ -1,8 +1,9 @@
-import Link from 'next/link';
+import SiteLink from '@/components/site/SiteLink';
 import { ChevronLeft, ChevronRight, SearchX } from 'lucide-react';
 import { filterProperties, listLocations, type PropertyFilters, type PublicProperty } from '@/lib/site/data';
 import type { SiteSettings } from '@/lib/site/settings';
 import { slugify } from '@/lib/site/format';
+import { isPartnerView } from '@/lib/site/url';
 import { PropertyGrid } from './PropertyCard';
 import SearchForm from './SearchForm';
 import WhatsAppButton from './WhatsAppButton';
@@ -50,7 +51,7 @@ function pageHref(base: string, f: PropertyFilters, page: number) {
   return qs ? `${base}?${qs}` : base;
 }
 
-export default function ListingView({
+export default async function ListingView({
   all,
   settings,
   filters,
@@ -67,6 +68,7 @@ export default function ListingView({
   /** City/neighbourhood come from the URL path, not query string */
   fixedLocation?: boolean;
 }) {
+  const partner = await isPartnerView();
   const results = filterProperties(all, filters, { includeSold: settings.listing.showSold });
   const totalPages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
   const current = Math.min(Math.max(1, page), totalPages);
@@ -115,14 +117,14 @@ export default function ListingView({
             {cityGroup.neighborhoods.map((n) => {
               const active = filters.bairro === n.slug;
               return (
-                <Link
+                <SiteLink
                   key={n.slug}
                   href={active ? `/imoveis/${cityGroup.slug}` : `/imoveis/${cityGroup.slug}/${n.slug}`}
                   aria-current={active ? 'page' : undefined}
                   className={`shrink-0 whitespace-nowrap inline-flex items-center min-h-10 rounded-full border px-4 text-sm transition-colors ${active ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:border-primary'}`}
                 >
                   {n.name} <span className="opacity-60">({n.count})</span>
-                </Link>
+                </SiteLink>
               );
             })}
           </div>
@@ -138,7 +140,7 @@ export default function ListingView({
           ].map(([value, label]) => {
             const active = (filters.ordem ?? '') === value;
             return (
-              <Link
+              <SiteLink
                 key={value}
                 href={pageHref(basePath, { ...queryFilters, ordem: value || undefined }, 1)}
                 aria-current={active ? 'true' : undefined}
@@ -146,7 +148,7 @@ export default function ListingView({
                 rel="nofollow"
               >
                 {label}
-              </Link>
+              </SiteLink>
             );
           })}
         </div>
@@ -159,17 +161,19 @@ export default function ListingView({
           <SearchX className="w-10 h-10 mx-auto text-muted-foreground mb-4" />
           <p className="font-heading text-xl font-semibold">Não encontrou o que procura?</p>
           <p className="text-muted-foreground mt-2 max-w-md mx-auto">
-            Temos opções que ainda não estão no site. Conte para a gente o que você precisa.
+            {partner ? 'Tente outros filtros ou veja todos os imóveis disponíveis.' : 'Temos opções que ainda não estão no site. Conte para a gente o que você precisa.'}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <WhatsAppButton
-              contacts={settings.whatsapp.contacts}
-              message={settings.whatsapp.defaultMessage}
-              fallback={{ href: '/contato', label: 'Fale com a gente', className: 'border-transparent bg-primary text-primary-foreground hover:bg-primary-strong hover:opacity-100' }}
-            />
-            <Link href="/imoveis" className="inline-flex items-center h-12 px-6 rounded-[var(--radius)] border border-border font-semibold hover:bg-muted">
+            {!partner && (
+              <WhatsAppButton
+                contacts={settings.whatsapp.contacts}
+                message={settings.whatsapp.defaultMessage}
+                fallback={{ href: '/contato', label: 'Fale com a gente', className: 'border-transparent bg-primary text-primary-foreground hover:bg-primary-strong hover:opacity-100' }}
+              />
+            )}
+            <SiteLink href="/imoveis" className="inline-flex items-center h-12 px-6 rounded-[var(--radius)] border border-border font-semibold hover:bg-muted">
               Limpar filtros
-            </Link>
+            </SiteLink>
           </div>
         </div>
       )}
@@ -177,17 +181,17 @@ export default function ListingView({
       {totalPages > 1 && (
         <nav className="mt-10 flex items-center justify-center gap-2" aria-label="Paginação">
           {current > 1 && (
-            <Link href={pageHref(basePath, queryFilters, current - 1)} className="inline-flex items-center gap-1 h-11 px-4 rounded-[var(--radius)] border border-border hover:bg-muted">
+            <SiteLink href={pageHref(basePath, queryFilters, current - 1)} className="inline-flex items-center gap-1 h-11 px-4 rounded-[var(--radius)] border border-border hover:bg-muted">
               <ChevronLeft className="w-4 h-4" /> Anterior
-            </Link>
+            </SiteLink>
           )}
           <span className="px-3 text-sm text-muted-foreground">
             Página {current} de {totalPages}
           </span>
           {current < totalPages && (
-            <Link href={pageHref(basePath, queryFilters, current + 1)} className="inline-flex items-center gap-1 h-11 px-4 rounded-[var(--radius)] border border-border hover:bg-muted">
+            <SiteLink href={pageHref(basePath, queryFilters, current + 1)} className="inline-flex items-center gap-1 h-11 px-4 rounded-[var(--radius)] border border-border hover:bg-muted">
               Próxima <ChevronRight className="w-4 h-4" />
-            </Link>
+            </SiteLink>
           )}
         </nav>
       )}

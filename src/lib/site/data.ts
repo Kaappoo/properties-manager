@@ -7,6 +7,8 @@ import { companies, properties, siteSettings, tenants } from '@/db/schema';
 import { DEFAULT_SITE_SETTINGS, parseSiteSettings, type SiteSettings } from './settings';
 import { slugify } from './format';
 import type { PropertyCondition } from './constants';
+import { withoutContacts } from './partner';
+import { isPartnerView } from './url';
 
 // Cache tags are per tenant, so saving in one tenant's back-office never
 // refreshes (or leaks into) another tenant's site.
@@ -55,11 +57,12 @@ const getCachedSiteSettings = (tenantId: string) =>
     revalidate: 3600,
   })();
 
-/** Settings for the current tenant's site. Never takes the site down: falls back to defaults (uncached) on error. */
+/** Settings for the current tenant's site, without contacts in the partner view. Never takes the site down: falls back to defaults (uncached) on error. */
 export async function getSiteSettings(): Promise<SiteSettings> {
   const tenantId = await requireSiteTenantId();
   try {
-    return await getCachedSiteSettings(tenantId);
+    const settings = await getCachedSiteSettings(tenantId);
+    return (await isPartnerView()) ? withoutContacts(settings) : settings;
   } catch (err) {
     console.error('Failed to load site settings, using defaults', err);
     return DEFAULT_SITE_SETTINGS;

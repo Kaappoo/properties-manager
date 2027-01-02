@@ -70,3 +70,13 @@ Environment variables:
   Settings are stored as one JSON row (`site_settings`), so new options don't need migrations.
   The row id (`default`) is where a tenant id will go in a future white-label version.
 - `src/lib/site/data.ts`: cached public queries. Back-office saves revalidate them immediately.
+
+## Partner catalogue
+
+**Compartilhar com parceiro** (`/admin`) copies `/imoveis?parceiro=1`: the same catalogue without the
+company's contacts (WhatsApp, phone, e-mail, address, social links) or contact forms, for partner
+realtors to send to their own clients. Name, logo and CRECI stay. Every link and the **Compartilhar**
+button on each property keep the parameter; home, about and contact redirect to the catalogue.
+Partner pages are `noindex`. Use `SiteLink`/`sitePath` (not `next/link`) for links between public
+pages, otherwise the parameter is lost. The parameter is a convenience, not access control: removing
+it from the URL opens the regular site. See `src/lib/site/partner.ts`.

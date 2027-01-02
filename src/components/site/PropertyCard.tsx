@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import Link from 'next/link';
+import SiteLink from '@/components/site/SiteLink';
 import { Building, MapPin } from 'lucide-react';
 import type { SiteSettings } from '@/lib/site/settings';
 import type { PublicProperty } from '@/lib/site/data';
@@ -63,9 +63,9 @@ export default function PropertyCard({
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-primary">{p.kind}</p>
           <h3 className="font-heading text-lg font-semibold leading-snug mt-1 line-clamp-2">
-            <Link href={propertyPath(p)} className="after:absolute after:inset-0 after:rounded-[var(--radius)] focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-primary focus-visible:after:ring-offset-2 focus-visible:after:ring-offset-background">
+            <SiteLink href={propertyPath(p)} className="after:absolute after:inset-0 after:rounded-[var(--radius)] focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-primary focus-visible:after:ring-offset-2 focus-visible:after:ring-offset-background">
               {p.title}
-            </Link>
+            </SiteLink>
           </h3>
           {locationLabel(p, listing.showAddress) && (
             <p className="mt-1.5 flex items-start gap-1.5 text-sm text-muted-foreground">

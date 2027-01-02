@@ -1,4 +1,5 @@
 import { headers } from 'next/headers';
+import { PARTNER_HEADER, withPartnerParam } from './partner';
 
 /**
  * Absolute URL on the current tenant's site (canonical links, sitemap, JSON-LD,
@@ -12,4 +13,14 @@ export async function siteUrl(path = ''): Promise<string> {
   const local = host.startsWith('localhost') || host.split(':')[0].endsWith('.localhost');
   const proto = h.get('x-forwarded-proto')?.split(',')[0] || (local ? 'http' : 'https');
   return `${proto}://${host}${path}`;
+}
+
+/** Whether the current request is for the partner view (see ./partner). */
+export async function isPartnerView(): Promise<boolean> {
+  return (await headers()).has(PARTNER_HEADER);
+}
+
+/** Internal path that stays in the partner view when the visitor is in it. */
+export async function sitePath(path: string): Promise<string> {
+  return (await isPartnerView()) ? withPartnerParam(path) : path;
 }
